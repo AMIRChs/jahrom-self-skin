@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.4.0 — Simple Light Theme)
+   Jahrom University Self-Service Mobile Skin (v0.4.1 — Simple Light Theme)
    Scoped under html.jss-active for instant, reversible toggle-off.
    Zero external network calls, zero blur effects, zero heavy animation.
    ========================================================================== */
@@ -76,7 +76,7 @@ html.jss-active.jss-page-login body {
 /* ==========================================================================
    Hidden Original Elements, Legacy Chrome & Visually-Hidden Native Controls
    ========================================================================== */
-html.jss-active [data-jss-orig-hidden="1"],
+html.jss-active.jss-page-login [data-jss-orig-hidden="1"],
 html.jss-active [data-jss-hidden-chrome="1"],
 html.jss-active [data-jss-hidden-icon="1"],
 html.jss-active [data-jss-login-decor="1"] {
@@ -1345,4 +1345,49 @@ html.jss-active:not(.jss-page-login) label:not([data-jss-choice-row="1"]):not(#j
   font-size: 14px !important;
   font-weight: 600 !important;
   color: var(--jss-ink) !important;
+}
+
+/* v0.4.1: legacy meal-panel wrappers (bordered box, floated/narrow columns,
+   inline widths) must never squeeze day cards. */
+html.jss-active [data-jss-panel-wrap="1"] {
+  display: block !important;
+  position: static !important;
+  float: none !important;
+  clear: both !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  transform: none !important;
+}
+html.jss-active tr[data-jss-day-card="1"] select,
+html.jss-active tr[data-jss-day-card="1"] input[type="text"] {
+  position: static !important;
+  float: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  transform: none !important;
+}
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="day"] {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+}
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="qty"] select {
+  flex: 1 1 0 !important;
+  width: 100% !important;
+}
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="cal"],
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="price"] {
+  min-width: 0 !important;
+  overflow: hidden !important;
 }

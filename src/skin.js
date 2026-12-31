@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.4.0 — Simple Light Theme)
+   Jahrom University Self-Service Mobile Skin (v0.4.1 — Simple Light Theme)
    Pure client-side, zero-network, WebForms-safe, idempotent & reversible.
    Never reads password, captcha, or Plain-named fields.
    Never logs, stores, or transmits personal data, balances, or IDs.
@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.4.0";
+  var VERSION = "0.4.1";
   var STORAGE_ENABLED = "jss_v01_enabled";
 
   var isApplying = false;
@@ -322,7 +322,7 @@
       var anchors = containers[i].querySelectorAll("a");
       for (var j = 0; j < anchors.length; j++) {
         var a = anchors[j];
-        if (isInjected(a) || isOrigHidden(a)) continue;
+        if (isInjected(a)) continue;
         var label = normText(a);
         if (!label || label === "خروج") continue;
         if (seen.indexOf(a) === -1) {
@@ -331,14 +331,18 @@
         }
       }
     }
-    if (links.length < 3) {
+    if (links.length < 12) {
       var all = document.querySelectorAll("a[href]");
       for (var k = 0; k < all.length; k++) {
         var cand = all[k];
-        if (isInjected(cand) || isOrigHidden(cand)) continue;
+        if (isInjected(cand)) continue;
         var lbl = normText(cand);
         if (!lbl || lbl === "خروج") continue;
-        if (KNOWN_MENU_PATH_RE.test(cand.getAttribute("href") || "") && seen.indexOf(cand) === -1) {
+        var knownLabel = false;
+        for (var km = 0; km < KNOWN_MENU.length; km++) {
+          if (lbl === KNOWN_MENU[km].label) { knownLabel = true; break; }
+        }
+        if ((KNOWN_MENU_PATH_RE.test(cand.getAttribute("href") || "") || knownLabel) && seen.indexOf(cand) === -1) {
           seen.push(cand);
           links.push(cand);
         }
@@ -351,7 +355,7 @@
     var all = document.querySelectorAll("a, button, input[type='submit'], input[type='button']");
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
-      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (isInjected(el)) continue;
       var href = (el.getAttribute("href") || "").toLowerCase();
       var onclick = (el.getAttribute("onclick") || "").toLowerCase();
       var label = getButtonLabel(el);
@@ -408,7 +412,7 @@
     var i, a, href, lbl;
     for (i = 0; i < allAnchors.length; i++) {
       a = allAnchors[i];
-      if (isInjected(a) || isOrigHidden(a)) continue;
+      if (isInjected(a)) continue;
       href = a.getAttribute("href") || "";
       lbl = normText(a);
       if (!lbl || lbl === "خروج") continue;
@@ -545,7 +549,7 @@
     var smallEls = document.querySelectorAll("div, span, p, li");
     for (var s = 0; s < smallEls.length; s++) {
       var se = smallEls[s];
-      if (isInjected(se) || isOrigHidden(se)) continue;
+      if (isInjected(se)) continue;
       if (se.closest && se.closest("table")) continue;
       var st = normText(se);
       if (st.length >= 6 && st.length <= 240 && st.indexOf("اعتبار") !== -1) {
@@ -562,7 +566,7 @@
 
     for (var p = 0; p < specs.length; p++) {
       for (var i = 0; i < sources.length; i++) {
-        if (isInjected(sources[i]) || isOrigHidden(sources[i])) continue;
+        if (isInjected(sources[i])) continue;
         var m = normText(sources[i]).match(specs[p].re);
         if (m) {
           var unit = m[2] ? " " + m[2].replace("ريال", "ریال") : "";
@@ -665,6 +669,55 @@
     } catch (_e) {
       // Fail soft
     }
+  }
+
+
+  var KNOWN_MENU = [
+    { label: "پروفایل من", path: "/MyCullinan/MyProfile.aspx" },
+    { label: "تراکنش های من", path: "/MyCullinan/MyTransaction.aspx" },
+    { label: "پرداخت های اینترنتی من", path: "/MyCullinan/MyePayList.aspx" },
+    { label: "پیام های من", path: "/MyCullinan/MyMessage.aspx" },
+    { label: "تغییر کلمه عبور و تلفن همراه و Email", path: "/MyCullinan/ChangePassword.aspx" },
+    { label: "خرید هفتگی غذا", path: "/Reservation/Reservation.aspx" },
+    { label: "دریافت کد فراموشی", path: "/Reservation/ForgotReceipt.aspx" },
+    { label: "خرید روزفروش", path: "/Reservation/DailyReservation.aspx" },
+    { label: "خرید از سبد غذایی", path: "/FoodBasket/FoodBasketBuy.aspx" },
+    { label: "فروش به سبد غذایی", path: "/FoodBasket/FoodBasketSale.aspx" },
+    { label: "افزایش اعتبار اینترنتی", path: "/ePay/ePay_Payment.aspx" },
+    { label: "پاسخ به نظرسنجی", path: "/Survey/Survey_Answer.aspx" }
+  ];
+  var MEAL_NAMES = ["صبحانه", "ناهار", "شام"];
+
+  // True visibility per the SITE's own styles (ignores our visually-hidden
+  // class and orig-hidden snapshot marks, which must never decide this).
+  function isSiteVisible(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var cur = el;
+    while (cur && cur !== document.documentElement) {
+      if (cur.hidden) return false;
+      var st = (cur.getAttribute && cur.getAttribute("style")) || "";
+      if (/display\s*:\s*none/i.test(st) || /visibility\s*:\s*hidden/i.test(st)) return false;
+      if (typeof root.getComputedStyle === "function" && !cur.classList.contains("jss-visually-hidden-control")) {
+        try {
+          var cs = root.getComputedStyle(cur);
+          if (cs && (cs.display === "none" || cs.visibility === "hidden")) return false;
+        } catch (_e) {}
+      }
+      cur = cur.parentElement;
+    }
+    return true;
+  }
+
+  function navigateKnown(path) {
+    try { root.location.href = path; } catch (_e) {}
+  }
+
+  // Prefer a live menu anchor; ALWAYS fall back to the verified known path.
+  function goToMenuTarget(pathHints, textHints, fallbackPath) {
+    var live = matchNavLink(findMenuLinks(), pathHints, textHints);
+    if (live) { triggerOriginalLink(live); return true; }
+    navigateKnown(fallbackPath);
+    return true;
   }
 
   // --------------------------------------------------------------------------
@@ -863,7 +916,7 @@
 
     var links = findMenuLinks();
     var reserveLink = matchNavLink(links, ["/reservation/reservation.aspx"], ["رزرو", "خرید هفتگی"]);
-    var dailyBasketLink = matchNavLink(links, ["/reservation/dailyreservation.aspx", "/foodbasket/"], ["روزفروش", "سبد غذایی", "سبد"]);
+    var dailyBasketLink = matchNavLink(links, ["/foodbasket/foodbasketbuy.aspx", "/foodbasket/"], ["خرید از سبد", "سبد غذایی"]);
     var creditLink = matchNavLink(links, ["/epay/epay_payment.aspx"], ["افزایش اعتبار", "پرداخت اینترنتی"]);
 
     if (!existing) {
@@ -896,19 +949,12 @@
               openDrawer();
               return;
             }
-            var liveLinks = findMenuLinks();
-            var target = null;
             if (item.key === "reserve") {
-              target = matchNavLink(liveLinks, ["/reservation/reservation.aspx"], ["رزرو", "خرید هفتگی"]);
+              goToMenuTarget(["/reservation/reservation.aspx"], ["رزرو", "خرید هفتگی"], "/Reservation/Reservation.aspx");
             } else if (item.key === "daily") {
-              target = matchNavLink(liveLinks, ["/reservation/dailyreservation.aspx", "/foodbasket/"], ["روزفروش", "سبد غذایی", "سبد"]);
+              goToMenuTarget(["/foodbasket/foodbasketbuy.aspx", "/foodbasket/"], ["خرید از سبد", "سبد غذایی"], "/FoodBasket/FoodBasketBuy.aspx");
             } else if (item.key === "credit") {
-              target = matchNavLink(liveLinks, ["/epay/epay_payment.aspx"], ["افزایش اعتبار", "پرداخت اینترنتی"]);
-            }
-            if (target) {
-              triggerOriginalLink(target);
-            } else {
-              openDrawer();
+              goToMenuTarget(["/epay/epay_payment.aspx"], ["افزایش اعتبار", "پرداخت اینترنتی"], "/ePay/ePay_Payment.aspx");
             }
           });
           grid.appendChild(btn);
@@ -928,9 +974,9 @@
       var btnEl = document.getElementById(mapState[s].id);
       if (!btnEl) continue;
       btnEl.setAttribute("data-jss-current", mapState[s].active ? "1" : "0");
-      if (mapState[s].link) {
-        btnEl.setAttribute("data-jss-resolved-href", mapState[s].link.getAttribute("href") || "");
-      }
+      var fallbacks = { "jss-nav-reserve": "/Reservation/Reservation.aspx", "jss-nav-daily": "/FoodBasket/FoodBasketBuy.aspx", "jss-nav-credit": "/ePay/ePay_Payment.aspx" };
+      btnEl.setAttribute("data-jss-resolved-href",
+        mapState[s].link ? (mapState[s].link.getAttribute("href") || fallbacks[mapState[s].id]) : fallbacks[mapState[s].id]);
     }
   }
 
@@ -999,6 +1045,8 @@
         var origLogout = findLogoutControl();
         if (origLogout) {
           triggerOriginalLink(origLogout);
+        } else if (typeof root.__doPostBack === "function") {
+          root.__doPostBack("ctl00$logout", "");
         }
       });
       footer.appendChild(logoutBtn);
@@ -1009,7 +1057,7 @@
 
     var logoutEl = document.getElementById("jss-drawer-logout-btn");
     if (logoutEl) {
-      logoutEl.style.display = findLogoutControl() ? "flex" : "none";
+      logoutEl.style.display = "flex";
     }
 
     var drawerBody = document.getElementById("jss-drawer-body");
@@ -1035,22 +1083,24 @@
           drawerBody.appendChild(userCard);
         }
         var list = createEl("div", { class: "jss-drawer-list" });
-        for (var j = 0; j < links.length; j++) {
-          (function (origLink) {
+        // Always render all 12 verified destinations; prefer live anchors.
+        for (var j = 0; j < KNOWN_MENU.length; j++) {
+          (function (known) {
+            var live = matchNavLink(links, [known.path.toLowerCase()], [known.label]);
             var rowBtn = createEl("button", {
               type: "button",
               class: "jss-drawer-row",
-              "data-jss-injected-btn": "1"
-            }, normText(origLink));
+              "data-jss-injected-btn": "1",
+              "data-jss-known-path": known.path
+            }, known.label);
             rowBtn.addEventListener("click", function () {
               closeDrawer();
-              triggerOriginalLink(origLink);
+              var liveNow = matchNavLink(findMenuLinks(), [known.path.toLowerCase()], [known.label]);
+              if (liveNow) triggerOriginalLink(liveNow);
+              else navigateKnown(known.path);
             });
             list.appendChild(rowBtn);
-          })(links[j]);
-        }
-        if (links.length === 0) {
-          list.appendChild(createEl("div", { class: "jss-drawer-group-title" }, "منوی زنده در این صفحه یافت نشد."));
+          })(KNOWN_MENU[j]);
         }
         drawerBody.appendChild(list);
       }
@@ -1488,7 +1538,7 @@
     var selects = document.querySelectorAll("select");
     for (var i = 0; i < selects.length; i++) {
       var sel = selects[i];
-      if (isInjected(sel) || isOrigHidden(sel)) continue;
+      if (isInjected(sel)) continue;
       if (sel.closest && sel.closest("table")) continue;
       var optText = "";
       for (var j = 0; j < sel.options.length; j++) {
@@ -1503,14 +1553,26 @@
     var found = {};
     var hosts = [];
     var count = 0;
-    var labels = document.querySelectorAll("label, a, button, [role='tab']");
+    var labels = document.querySelectorAll("label, a, button, [role='tab'], li, span, div, input[type='radio'], input[type='submit'], input[type='button']");
     for (var k = 0; k < labels.length; k++) {
       var node = labels[k];
-      if (isInjected(node) || isOrigHidden(node)) continue;
-      if (node.closest && node.closest('[data-jss-hidden-chrome="1"]')) continue;
-      var txt = normText(node);
+      if (isInjected(node)) continue;
+      if (node.closest && node.closest('[data-jss-hidden-chrome="1"], table')) continue;
+      // A meal heading inside a panel that contains a table is NOT a tab.
+      var panelAncestor = node.parentElement;
+      var insideMealPanel = false;
+      for (var pa = 0; pa < 4 && panelAncestor; pa++) {
+        if (panelAncestor.querySelector && panelAncestor.querySelector("table")) { insideMealPanel = true; break; }
+        panelAncestor = panelAncestor.parentElement;
+      }
+      if (insideMealPanel && node.tagName !== "A" && node.tagName !== "BUTTON" && node.tagName !== "LABEL" && node.tagName !== "INPUT") continue;
+      var txt = node.tagName === "INPUT" ? getButtonLabel(node) : normText(node);
+      if (!txt && node.tagName === "INPUT" && node.id) {
+        var assoc = document.querySelector('label[for="' + node.id + '"]');
+        if (assoc) txt = normText(assoc);
+      }
       for (var m = 0; m < meals.length; m++) {
-        if (txt === meals[m] && !found[meals[m]]) {
+        if ((txt === meals[m] || (txt.indexOf(meals[m]) === 0 && txt.length <= meals[m].length + 3)) && !found[meals[m]]) {
           var radio = node.tagName === "LABEL"
             ? (node.querySelector('input[type="radio"]') || (node.htmlFor ? document.getElementById(node.htmlFor) : null))
             : null;
@@ -1570,10 +1632,6 @@
   function enhanceMealSegmentedControl() {
     var meal = findMealControl();
     var existing = document.getElementById("jss-meal-seg");
-    if (!meal) {
-      if (existing) existing.remove();
-      return;
-    }
 
     var form = document.querySelector("form") || document.body;
     var mealsOrder = ["صبحانه", "ناهار", "شام"]; // RTL: first item is rightmost
@@ -1597,7 +1655,17 @@
 
           btn.addEventListener("click", function () {
             var currentMeal = findMealControl();
-            if (!currentMeal) return;
+            if (!currentMeal) {
+              // Last resort: any clickable whose text is exactly this meal.
+              var cands = document.querySelectorAll("a, button, label, [role='tab'], li, span, div");
+              for (var ci = 0; ci < cands.length; ci++) {
+                if (isInjected(cands[ci])) continue;
+                if (cands[ci].closest && cands[ci].closest("table")) continue;
+                if (normText(cands[ci]) === mealName) { cands[ci].click(); break; }
+              }
+              setTimeout(function () { applySkin(); }, 120);
+              return;
+            }
             if (currentMeal.kind === "select") {
               var sel = currentMeal.el;
               for (var o = 0; o < sel.options.length; o++) {
@@ -1613,6 +1681,7 @@
               currentMeal.controls[mealName].click();
             }
             syncMealSegmentedState();
+            setTimeout(function () { applySkin(); }, 120);
           });
 
           existing.appendChild(btn);
@@ -1632,47 +1701,23 @@
       }
     }
 
-    hideLegacyMealHosts(meal);
+    if (meal) hideLegacyMealHosts(meal);
     syncMealSegmentedState();
   }
 
   function syncMealSegmentedState() {
     var seg = document.getElementById("jss-meal-seg");
-    var meal = findMealControl();
-    if (!seg || !meal) return;
-
-    var activeMeal = "";
-    if (meal.kind === "select") {
-      var sel = meal.el;
-      if (sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
-        activeMeal = normText(sel.options[sel.selectedIndex]);
-      }
-    } else if (meal.kind === "tabs") {
-      var keys = Object.keys(meal.controls);
-      for (var k = 0; k < keys.length; k++) {
-        var ctrl = meal.controls[keys[k]];
-        var lbl = (ctrl.id && document.querySelector('label[for="' + ctrl.id + '"]')) || null;
-        if (ctrl.checked ||
-            ctrl.getAttribute("aria-selected") === "true" ||
-            (ctrl.className && String(ctrl.className).indexOf("active") !== -1) ||
-            (lbl && lbl.className && String(lbl.className).indexOf("active") !== -1)) {
-          activeMeal = keys[k];
-          break;
-        }
-      }
-    }
-
+    if (!seg) return;
+    var activeMeal = detectActiveMeal();
     var btns = seg.querySelectorAll(".jss-meal-btn");
     var anyActive = false;
     for (var i = 0; i < btns.length; i++) {
       var m = btns[i].getAttribute("data-jss-meal") || "";
-      var isActive = activeMeal.indexOf(m) !== -1;
+      var isActive = activeMeal === m;
       if (isActive) anyActive = true;
       btns[i].setAttribute("aria-pressed", isActive ? "true" : "false");
     }
-    if (!anyActive && btns.length > 1) {
-      btns[1].setAttribute("aria-pressed", "true");
-    }
+    if (!anyActive && btns.length > 1) btns[1].setAttribute("aria-pressed", "true");
   }
 
   function findWeekRangeText() {
@@ -1682,7 +1727,7 @@
     var els = form.querySelectorAll("div, span, p");
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (isInjected(el)) continue;
       if (el.getAttribute("data-jss-hidden-chrome") === "1" ||
           (el.closest && el.closest('[data-jss-hidden-chrome="1"], table'))) continue;
       if (el.querySelector("input, select, textarea, table, button")) continue;
@@ -1701,7 +1746,7 @@
     var selects = document.querySelectorAll("select");
     for (var i = 0; i < selects.length; i++) {
       var sel = selects[i];
-      if (isInjected(sel) || isOrigHidden(sel)) continue;
+      if (isInjected(sel)) continue;
       if (sel.closest && sel.closest("table")) continue;
       var nameAttr = (sel.getAttribute("name") || "").toLowerCase();
       var optText = "";
@@ -1713,12 +1758,23 @@
       }
     }
 
-    var prevBtn = document.querySelector('[aria-label*="هفته قبلی"]:not([data-jss-injected]), [title*="هفته قبلی"]:not([data-jss-injected])');
-    var nextBtn = document.querySelector('[aria-label*="هفته بعدی"]:not([data-jss-injected]), [title*="هفته بعدی"]:not([data-jss-injected])');
-    var currBtn = document.querySelector('[aria-label*="هفته جاری"]:not([data-jss-injected]), [title*="هفته جاری"]:not([data-jss-injected])');
-    if (prevBtn || nextBtn) {
+    var prevBtn = null, nextBtn = null, currBtn = null;
+    var cands = document.querySelectorAll("a, button, input[type='submit'], input[type='button'], input[type='image']");
+    for (var c = 0; c < cands.length; c++) {
+      var el = cands[c];
+      if (isInjected(el)) continue;
+      if (el.closest && el.closest("table")) continue;
+      var hint = ((el.getAttribute("aria-label") || "") + " " + (el.getAttribute("title") || "") + " " +
+        (el.getAttribute("alt") || "") + " " + getButtonLabel(el) + " " + (el.id || "") + " " +
+        (el.getAttribute("name") || "")).toLowerCase();
+      if (!prevBtn && (hint.indexOf("هفته قبلی") !== -1 || hint.indexOf("prevweek") !== -1 || hint.indexOf("btnprev") !== -1)) prevBtn = el;
+      else if (!nextBtn && (hint.indexOf("هفته بعدی") !== -1 || hint.indexOf("nextweek") !== -1 || hint.indexOf("btnnext") !== -1)) nextBtn = el;
+      else if (!currBtn && (hint.indexOf("هفته جاری") !== -1 || hint.indexOf("currweek") !== -1 || hint.indexOf("currentweek") !== -1)) currBtn = el;
+    }
+    if (prevBtn || nextBtn || currBtn) {
       return { kind: "buttons", prev: prevBtn, curr: currBtn, next: nextBtn };
     }
+    if (findWeekRangeText().text) return { kind: "buttons", prev: null, curr: null, next: null };
     return null;
   }
 
@@ -1821,7 +1877,15 @@
 
     var rangeInfo = findWeekRangeText();
     if (rangeInfo.node) {
-      rangeInfo.node.setAttribute("data-jss-hidden-chrome", "1");
+      var hideTarget = rangeInfo.node;
+      var anc2 = hideTarget.parentElement, hops2 = 0;
+      while (anc2 && hops2 < 4 && anc2.tagName !== "FORM" && anc2 !== document.body) {
+        if (anc2.querySelector("table, select, textarea")) break;
+        if (normText(anc2).length > 160) break;
+        hideTarget = anc2;
+        anc2 = anc2.parentElement; hops2++;
+      }
+      hideTarget.setAttribute("data-jss-hidden-chrome", "1");
     }
 
     if (week.kind === "select") {
@@ -1843,22 +1907,83 @@
     }
   }
 
-  function findSaveButton() {
-    var buttons = document.querySelectorAll('button, input[type="submit"], input[type="button"]');
-    for (var i = 0; i < buttons.length; i++) {
-      var btn = buttons[i];
-      if (isInjected(btn) || isOrigHidden(btn)) continue;
-      var nameAttr = (btn.getAttribute("name") || "").toLowerCase();
-      var label = getButtonLabel(btn);
-      if (
-        nameAttr.indexOf("btnsave") !== -1 ||
-        label.indexOf("ذخیره") !== -1 ||
-        label.indexOf("ثبت رزرو") !== -1
-      ) {
-        return btn;
+
+  function detectActiveMeal() {
+    var i, m;
+    // 1) Visible save button label (ذخیره ناهار etc.)
+    var saves = findAllSaveButtons();
+    for (i = 0; i < saves.length; i++) {
+      if (!isSiteVisible(saves[i])) continue;
+      var lbl = getButtonLabel(saves[i]);
+      for (m = 0; m < MEAL_NAMES.length; m++) {
+        if (lbl.indexOf(MEAL_NAMES[m]) !== -1) return MEAL_NAMES[m];
       }
     }
-    return null;
+    // 2) Visible meal panel heading next to a table
+    var heads = document.querySelectorAll("h1, h2, h3, h4, legend, div, span, p");
+    for (i = 0; i < heads.length; i++) {
+      var h = heads[i];
+      if (isInjected(h) || !isSiteVisible(h)) continue;
+      var ht = normText(h);
+      if (MEAL_NAMES.indexOf(ht) === -1) continue;
+      var anc = h.parentElement, hops = 0, hasTable = false;
+      while (anc && hops < 5) {
+        if (anc.querySelector && anc.querySelector("table")) { hasTable = true; break; }
+        anc = anc.parentElement; hops++;
+      }
+      if (hasTable) return ht;
+    }
+    // 3) Checked radio / active tab / select value
+    var meal = findMealControl();
+    if (meal && meal.kind === "select") {
+      var sel = meal.el;
+      if (sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+        var ot = normText(sel.options[sel.selectedIndex]);
+        for (m = 0; m < MEAL_NAMES.length; m++) if (ot.indexOf(MEAL_NAMES[m]) !== -1) return MEAL_NAMES[m];
+      }
+    } else if (meal && meal.kind === "tabs") {
+      var keys = Object.keys(meal.controls);
+      for (i = 0; i < keys.length; i++) {
+        var ctrl = meal.controls[keys[i]];
+        var lbl2 = (ctrl.id && document.querySelector('label[for="' + ctrl.id + '"]')) || null;
+        if (ctrl.checked || ctrl.getAttribute("aria-selected") === "true" ||
+            (ctrl.className && String(ctrl.className).indexOf("active") !== -1) ||
+            (lbl2 && lbl2.className && String(lbl2.className).indexOf("active") !== -1)) return keys[i];
+      }
+    }
+    return "";
+  }
+
+  function findAllSaveButtons() {
+    var out = [];
+    var buttons = document.querySelectorAll('button, input[type="submit"], input[type="button"], a');
+    for (var i = 0; i < buttons.length; i++) {
+      var btn = buttons[i];
+      if (isInjected(btn)) continue;
+      if (btn.closest && btn.closest('[data-jss-hidden-chrome="1"]')) continue;
+      var nameAttr = ((btn.getAttribute("name") || "") + " " + (btn.id || "")).toLowerCase();
+      var label = getButtonLabel(btn);
+      if (nameAttr.indexOf("btnsave") !== -1 || nameAttr.indexOf("btn_save") !== -1 ||
+          label.indexOf("ذخیره") !== -1 || label.indexOf("ثبت رزرو") !== -1) out.push(btn);
+    }
+    return out;
+  }
+
+  function findSaveButton() {
+    var saves = findAllSaveButtons();
+    if (!saves.length) return null;
+    var active = detectActiveMeal();
+    var i;
+    if (active) {
+      for (i = 0; i < saves.length; i++) {
+        if (getButtonLabel(saves[i]).indexOf(active) !== -1 && isSiteVisible(saves[i])) return saves[i];
+      }
+      for (i = 0; i < saves.length; i++) {
+        if (getButtonLabel(saves[i]).indexOf(active) !== -1) return saves[i];
+      }
+    }
+    for (i = 0; i < saves.length; i++) if (isSiteVisible(saves[i])) return saves[i];
+    return saves[0];
   }
 
   function enhanceStickySaveBar(pageType) {
@@ -1872,7 +1997,8 @@
     }
 
     document.documentElement.classList.add("jss-has-sticky-save");
-    origBtn.classList.add("jss-visually-hidden-control");
+    var allSaves = findAllSaveButtons();
+    for (var sv = 0; sv < allSaves.length; sv++) allSaves[sv].classList.add("jss-visually-hidden-control");
 
     if (!existing) {
       existing = createEl("div", { id: "jss-sticky-save" });
@@ -1895,7 +2021,8 @@
 
     var btnNode = document.getElementById("jss-sticky-save-btn");
     if (btnNode) {
-      var liveLabel = getButtonLabel(origBtn) || "ذخیره";
+      var activeMeal = detectActiveMeal();
+      var liveLabel = activeMeal ? ("ذخیره " + activeMeal) : (getButtonLabel(origBtn) || "ذخیره");
       if (btnNode.textContent !== liveLabel) {
         btnNode.textContent = liveLabel;
       }
@@ -2018,7 +2145,7 @@
     var tables = document.querySelectorAll("table");
     for (var t = 0; t < tables.length; t++) {
       var table = tables[t];
-      if (isInjected(table) || isOrigHidden(table)) continue;
+      if (isInjected(table)) continue;
       if (table.getAttribute("data-jss-hidden-chrome") === "1" ||
           (table.closest && table.closest('[data-jss-hidden-chrome="1"]'))) continue;
 
@@ -2046,10 +2173,38 @@
       if (!allRows.length) continue;
 
       table.setAttribute("data-jss-cardified", "1");
+      // Reset every legacy wrapper between table and form (bordered meal
+      // panel, floated/narrow columns) so cards get full width.
+      var wrapAnc = table.parentElement, wrapHops = 0;
+      while (wrapAnc && wrapAnc.tagName !== "FORM" && wrapAnc !== document.body && wrapHops < 8) {
+        if (!isInjected(wrapAnc) && wrapAnc.getAttribute("data-jss-hidden-chrome") !== "1") {
+          // Never force-show a site-hidden (inactive meal) panel: drop our
+          // mark, re-check site visibility, only then re-mark.
+          wrapAnc.removeAttribute("data-jss-panel-wrap");
+          if (isSiteVisible(wrapAnc)) wrapAnc.setAttribute("data-jss-panel-wrap", "1");
+        }
+        wrapAnc = wrapAnc.parentElement; wrapHops++;
+      }
       if (pageType === "weekly-reservation") {
+        // Hide legacy meal heading + icon inside the panel wrapper.
+        var panel = table.parentElement;
+        for (var ph = 0; ph < 4 && panel && panel.tagName !== "FORM"; ph++) {
+          var heads2 = panel.querySelectorAll("h1, h2, h3, h4, legend, img, svg");
+          for (var hh = 0; hh < heads2.length; hh++) {
+            var hel = heads2[hh];
+            if (isInjected(hel) || (hel.closest && hel.closest("table"))) continue;
+            var htxt = normText(hel);
+            var halt = (hel.getAttribute("alt") || "").trim();
+            if (MEAL_NAMES.indexOf(htxt) !== -1 || MEAL_NAMES.indexOf(halt) !== -1 ||
+                hel.tagName === "IMG" || hel.tagName === "SVG") {
+              hel.setAttribute("data-jss-hidden-chrome", "1");
+            }
+          }
+          panel = panel.parentElement;
+        }
         table.setAttribute("data-jss-weekly-table", "1");
         var headerCb = headerRowEl ? headerRowEl.querySelector('input[type="checkbox"]') : null;
-        buildOrUpdateSelectAllRow(table, headerCb);
+        if (isSiteVisible(table)) buildOrUpdateSelectAllRow(table, headerCb);
       }
 
       // Check if table has a separate date column
@@ -2060,7 +2215,7 @@
 
       for (var r = 0; r < allRows.length; r++) {
         var row = allRows[r];
-        if (isOrigHidden(row) || row === headerRowEl) continue;
+        if (row === headerRowEl) continue;
         // Skip any row made purely of <th> cells (ASP.NET GridView header inside tbody)
         if (row.querySelectorAll("th").length > 0 && row.querySelectorAll("td").length === 0) {
           row.setAttribute("data-jss-header-row", "1");
@@ -2272,6 +2427,10 @@
       }
 
       cardifyTables(pageType);
+      if (pageType === "weekly-reservation") {
+        syncMealSegmentedState();
+        enhanceStickySaveBar(pageType);
+      }
       normalizeAuthenticatedLayout(pageType);
       enhanceGenericElements(pageType);
     } catch (_err) {
@@ -2380,7 +2539,7 @@
         "[data-jss-empty-state], [data-jss-toast], [data-jss-toast-type], [data-jss-choice-row], " +
         "[data-jss-rules-notice], [data-jss-captcha-box], [data-jss-captcha-img], [data-jss-login-decor], " +
         "[data-jss-aria-added], [data-jss-orig-hidden], [data-jss-role], [data-jss-login-error], " +
-        "[data-jss-main-wrap], .jss-visually-hidden-control, .jss-status-cell-pill"
+        "[data-jss-main-wrap], [data-jss-panel-wrap], .jss-visually-hidden-control, .jss-status-cell-pill"
       );
       var attrsToRemove = [
         "data-jss-hidden-chrome", "data-jss-hidden-icon", "data-jss-cardified", "data-jss-weekly-table",
@@ -2388,7 +2547,7 @@
         "data-jss-day-card", "data-jss-disabled", "data-jss-checked", "data-jss-status-direct",
         "data-jss-empty-state", "data-jss-toast", "data-jss-toast-type", "data-jss-choice-row",
         "data-jss-rules-notice", "data-jss-captcha-box", "data-jss-captcha-img", "data-jss-login-decor",
-        "data-jss-orig-hidden", "data-jss-role", "data-jss-login-error", "data-jss-main-wrap"
+        "data-jss-orig-hidden", "data-jss-role", "data-jss-login-error", "data-jss-main-wrap", "data-jss-panel-wrap"
       ];
       for (var j = 0; j < marked.length; j++) {
         marked[j].classList.remove("jss-visually-hidden-control", "jss-status-cell-pill");

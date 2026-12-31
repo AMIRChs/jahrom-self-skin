@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-31 (real-phone meal-panel / menu / save fixes)
+- Inactive meal panels and collapsed accordion menu are no longer permanently hidden by the skin's orig-hidden snapshot; all three meal panels are transformed and switching meals shows the correct panel.
+- Bottom nav and drawer always fall back to the 12 verified known paths when live menu links are absent; no more «منو یافت نشد».
+- Sticky save label and click target follow the active meal (صبحانه/ناهار/شام) instead of always the first (breakfast) button.
+- Legacy meal heading/icon/bordered wrapper chrome hidden; wrapper widths/floats reset so day-card selects are full width with labels above.
+- Credit card, meal segmented control, and compact week bar are always built on the weekly page; giant empty date-range container hidden.
+
 ## 0.4.0 — 2026-12-31 (simple light redesign — Q1–Q8 real-device fixes)
 
 ### Changed (from Galaxy A34 / Firefox Android v0.3.1 screenshot, Q1–Q8)

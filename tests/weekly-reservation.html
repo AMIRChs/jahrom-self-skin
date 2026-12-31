@@ -1,248 +1,215 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>کالینان</title>
-  <!-- Mirrors the REAL legacy Cullinan weekly reservation screenshot (fake data only):
-       - Legacy white header banner inside <form> (plain <div>)
-       - Legacy dark sidebar inside <form> (plain <div>, avatar/profile/credit + 12 menu links)
-       - Legacy page credit <fieldset><legend>اعتبار</legend>...</fieldset>
-       - Meal radio tabs (صبحانه / ناهار / شام) styled as legacy white tabs
-       - Week switcher buttons (هفته قبلی / هفته جاری / هفته بعدی) + Jalali range
-       - Table thead with exact 8 headers: select-all, روز, سلف, غذا, تعداد, کالری, مبلغ خرید, وضعیت
-       - 7 disabled rows (شنبه..جمعه) with «-» selects, calorie/price 0, lock icon status
-       - Switching meal simulates ASP.NET UpdatePanel partial postback with an enabled fake row -->
-  <style>
-    body{font-family:Tahoma,sans-serif;background:#f5b301;margin:0}
-    .legacy-top-bar{background:#fff;padding:12px;border-bottom:1px solid #ddd}
-    .legacy-shell{overflow:hidden}
-    .legacy-right-col{float:right;width:46%;background:#262626;color:#eee;padding:10px}
-    .legacy-left-col{float:left;width:50%;background:#ffffff;color:#222;padding:10px}
-    .legacy-credit-fs{border:1px solid #ccc;padding:8px;margin-bottom:8px;background:#fff}
-    .legacy-meal-tabs{display:flex;gap:4px;margin-bottom:6px;background:#eee;padding:4px}
-    .legacy-meal-tabs label{display:inline-block;padding:8px 14px;background:#ffffff;color:#222;border:1px solid #ccc;cursor:pointer}
-    .legacy-meal-tabs input[type="radio"]{margin-inline-end:4px}
-    table{border-collapse:collapse;width:100%}
-    td,th{border:1px solid #999;padding:6px}
-  </style>
-  <link rel="stylesheet" href="../src/skin.css">
-</head>
-<body>
-  <form id="form1" method="post" action="#">
-    <input type="hidden" name="__VIEWSTATE" value="FAKE_VIEWSTATE_TOKEN">
-
-    <!-- Legacy white authenticated header banner inside <form> -->
-    <div id="ctl00_pnlTop" class="legacy-top-bar">
-      <img alt="Cullinan Diamond Logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpolygon points='32,4 60,24 32,60 4,24' fill='%23f5b301'/%3E%3C/svg%3E">
-      <div>سامانه تغذیه کالینان — CULLINAN AUTOMATION</div>
-      <a href="javascript:__doPostBack('ctl00$logout','')" id="ctl00_logout" title="خروج">خروج</a>
-      <span>تاریخ امروز: ۱۴۰۵/۱۰/۰۵</span>
-    </div>
-
-    <div class="legacy-shell">
-      <!-- Legacy dark sidebar inside <form> -->
-      <div id="ctl00_pnlMenuColumn" class="legacy-right-col">
-        <div class="user-card">
-          <div class="student-name">دانشجوی نمونه</div>
-          <div>شماره شناسایی: ۴۰۱۰۱۲۳۴۵</div>
-          <div>اعتبار سلف: ۱۲۵,۰۰۰ ريال</div>
-          <div>اعتبار رستوران: ۴۰,۰۰۰ ريال</div>
-        </div>
-        <div class="acc-wrap">
-          <div class="acc-title">کالینان من</div>
-          <a href="/MyCullinan/MyProfile.aspx">پروفایل من</a>
-          <a href="/MyCullinan/MyTransaction.aspx">تراکنش های من</a>
-          <a href="/MyCullinan/MyePayList.aspx">پرداخت های اینترنتی من</a>
-          <a href="/MyCullinan/MyMessage.aspx">پیام های من</a>
-          <a href="/MyCullinan/ChangePassword.aspx">تغییر کلمه عبور و تلفن همراه</a>
-          <div class="acc-title">خرید غذا</div>
-          <a href="/Reservation/Reservation.aspx">خرید هفتگی غذا</a>
-          <a href="/Reservation/ForgotReceipt.aspx">دریافت کد فراموشی</a>
-          <a href="/Reservation/DailyReservation.aspx">خرید روزفروش</a>
-          <div class="acc-title">سبد غذایی</div>
-          <a href="/FoodBasket/FoodBasketBuy.aspx">خرید از سبد غذایی</a>
-          <a href="/FoodBasket/FoodBasketSale.aspx">فروش به سبد غذایی</a>
-          <div class="acc-title">پرداخت اینترنتی</div>
-          <a href="/ePay/ePay_Payment.aspx">افزایش اعتبار اینترنتی</a>
-          <div class="acc-title">نظرسنجی</div>
-          <a href="/Survey/Survey_Answer.aspx">پاسخ به نظرسنجی</a>
-        </div>
-      </div>
-
-      <!-- Squeezed white main content column -->
-      <div id="ctl00_cphMain_pnlContent" class="legacy-left-col" style="background:#ffffff;width:50%;float:left;">
-        <fieldset class="legacy-credit-fs">
-          <legend>اعتبار</legend>
-          <div>اعتبار شما ۱۲۵,۰۰۰ ریال</div>
-        </fieldset>
-
-        <!-- Legacy meal radio tabs (Q1 reproducer: input[radio] + sibling label[for]) -->
-        <div class="legacy-meal-tabs" role="tablist">
-          <input type="radio" id="rbBreakfast" name="ctl00$cphMain$meal" value="0">
-          <label for="rbBreakfast">صبحانه</label>
-          <input type="radio" id="rbLunch" name="ctl00$cphMain$meal" value="1" checked>
-          <label for="rbLunch">ناهار</label>
-          <input type="radio" id="rbDinner" name="ctl00$cphMain$meal" value="2">
-          <label for="rbDinner">شام</label>
-        </div>
-
-        <!-- Week controls + Jalali range -->
-        <div class="legacy-week-row">
-          <button type="button" id="ctl00_cphMain_btnPrevWeek" aria-label="هفته قبلی">قبلی</button>
-          <button type="button" id="ctl00_cphMain_btnCurrWeek" aria-label="هفته جاری">هفته جاری</button>
-          <button type="button" id="ctl00_cphMain_btnNextWeek" aria-label="هفته بعدی">بعدی</button>
-          <span id="ctl00_cphMain_lblWeekRange">۱۴۰۵/۱۰/۰۵ تا ۱۴۰۵/۱۰/۱۱</span>
-        </div>
-
-        <div id="ctl00_cphMain_upReserve">
-          <table id="ctl00_cphMain_grdReserve">
-            <thead>
-              <tr>
-                <th><input type="checkbox" id="ctl00_cphMain_chkAll" disabled aria-label="انتخاب همه"></th>
-                <th>روز</th>
-                <th>سلف</th>
-                <th>غذا</th>
-                <th>تعداد</th>
-                <th>کالری</th>
-                <th>مبلغ خرید</th>
-                <th>وضعیت</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl02$chkReserve" disabled></td>
-                <td>شنبه 1405/10/05</td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl02$ddlSelf" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl02$ddlFood" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl02$ddlQty" disabled><option>-</option></select></td>
-                <td>0</td>
-                <td>0</td>
-                <td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' rx='2' fill='%23222'/%3E%3C/svg%3E"></td>
-              </tr>
-              <tr>
-                <td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl03$chkReserve" disabled></td>
-                <td>یکشنبه 1405/10/06</td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl03$ddlSelf" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl03$ddlFood" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl03$ddlQty" disabled><option>-</option></select></td>
-                <td>0</td>
-                <td>0</td>
-                <td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' rx='2' fill='%23222'/%3E%3C/svg%3E"></td>
-              </tr>
-              <tr>
-                <td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl04$chkReserve" disabled></td>
-                <td>دوشنبه 1405/10/07</td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl04$ddlSelf" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl04$ddlFood" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl04$ddlQty" disabled><option>-</option></select></td>
-                <td>0</td>
-                <td>0</td>
-                <td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' rx='2' fill='%23222'/%3E%3C/svg%3E"></td>
-              </tr>
-              <tr>
-                <td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl05$chkReserve" disabled></td>
-                <td>سه‌شنبه 1405/10/08</td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl05$ddlSelf" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl05$ddlFood" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl05$ddlQty" disabled><option>-</option></select></td>
-                <td>0</td>
-                <td>0</td>
-                <td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' rx='2' fill='%23222'/%3E%3C/svg%3E"></td>
-              </tr>
-              <tr>
-                <td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl06$chkReserve" disabled></td>
-                <td>چهارشنبه 1405/10/09</td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl06$ddlSelf" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl06$ddlFood" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl06$ddlQty" disabled><option>-</option></select></td>
-                <td>0</td>
-                <td>0</td>
-                <td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' rx='2' fill='%23222'/%3E%3C/svg%3E"></td>
-              </tr>
-              <tr>
-                <td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl07$chkReserve" disabled></td>
-                <td>پنجشنبه 1405/10/10</td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl07$ddlSelf" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl07$ddlFood" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl07$ddlQty" disabled><option>-</option></select></td>
-                <td>0</td>
-                <td>0</td>
-                <td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' rx='2' fill='%23222'/%3E%3C/svg%3E"></td>
-              </tr>
-              <tr>
-                <td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl08$chkReserve" disabled></td>
-                <td>جمعه 1405/10/11</td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl08$ddlSelf" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl08$ddlFood" disabled><option>-</option></select></td>
-                <td><select name="ctl00$cphMain$grdReserve$ctl08$ddlQty" disabled><option>-</option></select></td>
-                <td>0</td>
-                <td>0</td>
-                <td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' rx='2' fill='%23222'/%3E%3C/svg%3E"></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <button type="submit" name="ctl00$cphMain$btnSave">ذخیره ناهار</button>
-      </div>
-    </div>
-
-    <div id="ctl00_pnlFooter" class="legacy-bottom-bar">
-      Cullinan Feeding Automation / Powered by 7Diamonds / Version : 8.11.4.1
-    </div>
-  </form>
-  <script>
-    window.__POSTBACKS__ = [];
-    window.__doPostBack = function (target, arg) {
-      window.__POSTBACKS__.push({ target: target, arg: arg });
-    };
-    window.__LAST_SUBMIT_FIELDS__ = null;
-    window.__WEEK_CLICKS__ = [];
-    document.getElementById("form1").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var names = [];
-      var els = this.elements;
-      for (var i = 0; i < els.length; i++) {
-        if (els[i].name) names.push(els[i].name);
-      }
-      window.__LAST_SUBMIT_FIELDS__ = names;
-    });
-    document.getElementById("ctl00_cphMain_btnPrevWeek").addEventListener("click", function () {
-      window.__WEEK_CLICKS__.push("prev");
-    });
-    document.getElementById("ctl00_cphMain_btnNextWeek").addEventListener("click", function () {
-      window.__WEEK_CLICKS__.push("next");
-      // Simulate UpdatePanel refresh with one enabled fake row for testing
-      var up = document.getElementById("ctl00_cphMain_upReserve");
-      var tbody = up && up.querySelector("tbody");
-      if (tbody && tbody.rows[2]) {
-        var row = tbody.rows[2];
-        var cb = row.querySelector('input[type="checkbox"]');
-        if (cb) cb.disabled = false;
-        var sels = row.querySelectorAll("select");
-        if (sels[0]) { sels[0].disabled = false; sels[0].innerHTML = "<option>سلف مرکزی</option>"; }
-        if (sels[1]) { sels[1].disabled = false; sels[1].innerHTML = "<option>چلوکباب نمونه</option><option>قرمه‌سبزی نمونه</option>"; }
-        if (sels[2]) { sels[2].disabled = false; sels[2].innerHTML = "<option>1</option><option>2</option>"; }
-        if (row.cells[5]) row.cells[5].textContent = "650";
-        if (row.cells[6]) row.cells[6].textContent = "15,000";
-        if (row.cells[7]) row.cells[7].textContent = "قابل رزرو";
-      }
-      var allCb = document.getElementById("ctl00_cphMain_chkAll");
-      if (allCb) allCb.disabled = false;
-      if (up) up.innerHTML = up.innerHTML;
-    });
-    var mealRadios = document.querySelectorAll('input[name="ctl00$cphMain$meal"]');
-    for (var m = 0; m < mealRadios.length; m++) {
-      mealRadios[m].addEventListener("change", function () {
-        var lbl = document.querySelector('label[for="' + this.id + '"]');
-        var chosen = lbl ? lbl.textContent.trim() : "ناهار";
-        var saveBtn = document.querySelector('button[name="ctl00$cphMain$btnSave"]');
-        if (saveBtn) saveBtn.textContent = "ذخیره " + chosen;
-        var up = document.getElementById("ctl00_cphMain_upReserve");
-        if (up) up.innerHTML = up.innerHTML;
-      });
-    }
-  </script>
-  <script src="../src/skin.js"></script>
-</body>
-</html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>کالینان</title>
+<!-- v0.4.1 fixture mirroring real-phone v0.4.0 screenshot (fake data):
+ 3 meal panels (heading+icon+bordered wrapper+table+own save), only lunch visible;
+ collapsed accordion sidebar (display:none links); giant date fieldset;
+ week icon links; credit only in sidebar; meal tabs are postback links. -->
+<style>body{font-family:Tahoma,sans-serif;background:#f5b301;margin:0}
+.legacy-right-col{float:right;width:46%;background:#262626;color:#eee;padding:10px}
+.legacy-left-col{float:left;width:50%;background:#fff;color:#222;padding:10px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px}</style>
+<link rel="stylesheet" href="../src/skin.css"></head><body>
+<form id="form1" method="post" action="#">
+<input type="hidden" name="__VIEWSTATE" value="FAKE">
+<div id="ctl00_pnlTop"><img alt="Cullinan Diamond Logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpolygon points='32,4 60,24 32,60 4,24' fill='%23f5b301'/%3E%3C/svg%3E">
+<div>سامانه تغذیه کالینان — CULLINAN AUTOMATION</div>
+<a href="javascript:__doPostBack('ctl00$logout','')" id="ctl00_logout">خروج</a><span>تاریخ امروز: ۱۴۰۵/۱۰/۰۵</span></div>
+<div class="legacy-shell">
+<div id="ctl00_pnlMenuColumn" class="legacy-right-col">
+<div>دانشجوی نمونه</div><div>شماره شناسایی: ۴۰۱۰۱۲۳۴۵</div>
+<div>اعتبار سلف: ۱۲۵,۰۰۰ ريال</div><div>اعتبار رستوران: ۴۰,۰۰۰ ريال</div>
+<div class="acc-title">کالینان من</div>
+<div id="legacy-accordion" style="display:none"><a href="/MyCullinan/MyProfile.aspx">پروفایل من</a>
+<a href="/MyCullinan/MyTransaction.aspx">تراکنش های من</a>
+<a href="/MyCullinan/MyePayList.aspx">پرداخت های اینترنتی من</a>
+<a href="/MyCullinan/MyMessage.aspx">پیام های من</a>
+<a href="/MyCullinan/ChangePassword.aspx">تغییر کلمه عبور و تلفن همراه و Email</a>
+<a href="/Reservation/Reservation.aspx">خرید هفتگی غذا</a>
+<a href="/Reservation/ForgotReceipt.aspx">دریافت کد فراموشی</a>
+<a href="/Reservation/DailyReservation.aspx">خرید روزفروش</a>
+<a href="/FoodBasket/FoodBasketBuy.aspx">خرید از سبد غذایی</a>
+<a href="/FoodBasket/FoodBasketSale.aspx">فروش به سبد غذایی</a>
+<a href="/ePay/ePay_Payment.aspx">افزایش اعتبار اینترنتی</a>
+<a href="/Survey/Survey_Answer.aspx">پاسخ به نظرسنجی</a></div>
+</div>
+<div id="ctl00_cphMain_pnlContent" class="legacy-left-col" style="background:#ffffff;width:50%;float:left">
+<fieldset style="padding:60px 10px"><legend>انتخاب تاریخ</legend>
+<a href="#" id="btnPrevWeek" title="هفته قبلی">‹</a>
+<span id="lblWeekRange">1405/10/05 الی 1405/10/11</span>
+<a href="#" id="btnNextWeek" title="هفته بعدی">›</a>
+<a href="#" id="btnCurrWeek" title="هفته جاری">هفته جاری</a></fieldset>
+<div class="legacy-meal-tabs">
+<a href="#" data-meal-tab="Breakfast">صبحانه</a>
+<a href="#" data-meal-tab="Lunch" class="active">ناهار</a>
+<a href="#" data-meal-tab="Dinner">شام</a></div>
+<div id="ctl00_cphMain_upReserve">
+<div id="ctl00_cphMain_pnlBreakfast" class="legacy-meal-panel" style="border:2px solid #999;padding:18px;width:82%;float:right;display:none">
+<h3>صبحانه</h3><img alt="صبحانه" width="64" height="64" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23333'/%3E%3C/svg%3E">
+<table id="ctl00_cphMain_grdBreakfast"><thead><tr><th><input type="checkbox" disabled aria-label="انتخاب همه"></th><th>روز</th><th>سلف</th><th>غذا</th><th>تعداد</th><th>کالری</th><th>مبلغ خرید</th><th>وضعیت</th></tr></thead>
+<tbody><tr><td><input type="checkbox" name="ctl00$cphMain$grdBreakfast$ctl02$chk" disabled></td>
+<td>شنبه 1405/10/05</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdBreakfast$ctl02$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdBreakfast$ctl02$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdBreakfast$ctl02$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdBreakfast$ctl03$chk" disabled></td>
+<td>یکشنبه 1405/10/06</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdBreakfast$ctl03$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdBreakfast$ctl03$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdBreakfast$ctl03$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdBreakfast$ctl04$chk" disabled></td>
+<td>دوشنبه 1405/10/07</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdBreakfast$ctl04$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdBreakfast$ctl04$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdBreakfast$ctl04$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdBreakfast$ctl05$chk" disabled></td>
+<td>سه‌شنبه 1405/10/08</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdBreakfast$ctl05$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdBreakfast$ctl05$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdBreakfast$ctl05$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdBreakfast$ctl06$chk" disabled></td>
+<td>چهارشنبه 1405/10/09</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdBreakfast$ctl06$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdBreakfast$ctl06$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdBreakfast$ctl06$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdBreakfast$ctl07$chk" disabled></td>
+<td>پنجشنبه 1405/10/10</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdBreakfast$ctl07$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdBreakfast$ctl07$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdBreakfast$ctl07$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdBreakfast$ctl08$chk" disabled></td>
+<td>جمعه 1405/10/11</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdBreakfast$ctl08$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdBreakfast$ctl08$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdBreakfast$ctl08$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+</tbody></table>
+<button type="submit" name="ctl00$cphMain$btnSaveBreakfast">ذخیره صبحانه</button></div>
+<div id="ctl00_cphMain_pnlLunch" class="legacy-meal-panel" style="border:2px solid #999;padding:18px;width:82%;float:right">
+<h3>ناهار</h3><img alt="ناهار" width="64" height="64" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23333'/%3E%3C/svg%3E">
+<table id="ctl00_cphMain_grdLunch"><thead><tr><th><input type="checkbox" disabled aria-label="انتخاب همه"></th><th>روز</th><th>سلف</th><th>غذا</th><th>تعداد</th><th>کالری</th><th>مبلغ خرید</th><th>وضعیت</th></tr></thead>
+<tbody><tr><td><input type="checkbox" name="ctl00$cphMain$grdLunch$ctl02$chk" disabled></td>
+<td>شنبه 1405/10/05</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdLunch$ctl02$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdLunch$ctl02$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdLunch$ctl02$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdLunch$ctl03$chk" disabled></td>
+<td>یکشنبه 1405/10/06</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdLunch$ctl03$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdLunch$ctl03$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdLunch$ctl03$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdLunch$ctl04$chk" disabled></td>
+<td>دوشنبه 1405/10/07</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdLunch$ctl04$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdLunch$ctl04$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdLunch$ctl04$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdLunch$ctl05$chk" disabled></td>
+<td>سه‌شنبه 1405/10/08</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdLunch$ctl05$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdLunch$ctl05$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdLunch$ctl05$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdLunch$ctl06$chk" disabled></td>
+<td>چهارشنبه 1405/10/09</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdLunch$ctl06$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdLunch$ctl06$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdLunch$ctl06$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdLunch$ctl07$chk" disabled></td>
+<td>پنجشنبه 1405/10/10</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdLunch$ctl07$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdLunch$ctl07$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdLunch$ctl07$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdLunch$ctl08$chk" disabled></td>
+<td>جمعه 1405/10/11</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdLunch$ctl08$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdLunch$ctl08$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdLunch$ctl08$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+</tbody></table>
+<button type="submit" name="ctl00$cphMain$btnSaveLunch">ذخیره ناهار</button></div>
+<div id="ctl00_cphMain_pnlDinner" class="legacy-meal-panel" style="border:2px solid #999;padding:18px;width:82%;float:right;display:none">
+<h3>شام</h3><img alt="شام" width="64" height="64" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23333'/%3E%3C/svg%3E">
+<table id="ctl00_cphMain_grdDinner"><thead><tr><th><input type="checkbox" disabled aria-label="انتخاب همه"></th><th>روز</th><th>سلف</th><th>غذا</th><th>تعداد</th><th>کالری</th><th>مبلغ خرید</th><th>وضعیت</th></tr></thead>
+<tbody><tr><td><input type="checkbox" name="ctl00$cphMain$grdDinner$ctl02$chk" disabled></td>
+<td>شنبه 1405/10/05</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdDinner$ctl02$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdDinner$ctl02$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdDinner$ctl02$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdDinner$ctl03$chk" disabled></td>
+<td>یکشنبه 1405/10/06</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdDinner$ctl03$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdDinner$ctl03$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdDinner$ctl03$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdDinner$ctl04$chk" disabled></td>
+<td>دوشنبه 1405/10/07</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdDinner$ctl04$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdDinner$ctl04$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdDinner$ctl04$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdDinner$ctl05$chk" disabled></td>
+<td>سه‌شنبه 1405/10/08</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdDinner$ctl05$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdDinner$ctl05$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdDinner$ctl05$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdDinner$ctl06$chk" disabled></td>
+<td>چهارشنبه 1405/10/09</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdDinner$ctl06$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdDinner$ctl06$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdDinner$ctl06$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdDinner$ctl07$chk" disabled></td>
+<td>پنجشنبه 1405/10/10</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdDinner$ctl07$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdDinner$ctl07$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdDinner$ctl07$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+<tr><td><input type="checkbox" name="ctl00$cphMain$grdDinner$ctl08$chk" disabled></td>
+<td>جمعه 1405/10/11</td>
+<td><select style="width:90px;float:right" name="ctl00$cphMain$grdDinner$ctl08$ddlSelf" disabled><option>-</option></select></td>
+<td><select style="width:80px;position:relative;right:10px" name="ctl00$cphMain$grdDinner$ctl08$ddlFood" disabled><option>-</option></select></td>
+<td><select style="width:50px" name="ctl00$cphMain$grdDinner$ctl08$ddlQty" disabled><option>-</option></select></td>
+<td>0</td><td>0</td><td><img alt="غیرفعال" title="غیرفعال" width="18" height="18" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='3' y='8' width='12' height='8' fill='%23222'/%3E%3C/svg%3E"></td></tr>
+</tbody></table>
+<button type="submit" name="ctl00$cphMain$btnSaveDinner">ذخیره شام</button></div>
+</div></div></div>
+<div>Cullinan Feeding Automation / Powered by 7Diamonds / Version : 8.11.4.1</div>
+</form>
+<script>
+window.__POSTBACKS__=[];window.__SAVES__=[];window.__WEEK_CLICKS__=[];
+window.__doPostBack=function(t,a){window.__POSTBACKS__.push({target:t,arg:a});};
+document.getElementById("form1").addEventListener("submit",function(e){e.preventDefault();
+ if(e.submitter)window.__SAVES__.push(e.submitter.name);});
+["btnPrevWeek","btnNextWeek","btnCurrWeek"].forEach(function(id){
+ document.getElementById(id).addEventListener("click",function(e){e.preventDefault();window.__WEEK_CLICKS__.push(id);});});
+document.querySelectorAll("[data-meal-tab]").forEach(function(tab){
+ tab.addEventListener("click",function(e){e.preventDefault();
+  var key=tab.getAttribute("data-meal-tab");
+  ["Breakfast","Lunch","Dinner"].forEach(function(k){
+   document.getElementById("ctl00_cphMain_pnl"+k).style.display=(k===key)?"":"none";});
+  document.querySelectorAll("[data-meal-tab]").forEach(function(t){t.classList.toggle("active",t===tab);});
+  // Simulate partial postback dropping the sidebar menu entirely.
+  var acc=document.getElementById("legacy-accordion"); if(acc)acc.remove();
+  var up=document.getElementById("ctl00_cphMain_upReserve"); up.innerHTML=up.innerHTML;
+  // rebind saves after innerHTML replacement
+  document.querySelectorAll("button[name*='btnSave']").forEach(function(b){
+    b.addEventListener("click",function(){window.__SAVES__.push(b.name);});});
+ });});
+document.querySelectorAll("button[name*='btnSave']").forEach(function(b){
+ b.addEventListener("click",function(){window.__SAVES__.push(b.name);});});
+</script>
+<script src="../src/skin.js"></script>
+</body></html>

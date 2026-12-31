@@ -1,9 +1,9 @@
-# Test Report — Jahrom University Self-Service Mobile Skin (v0.4.0)
+# Test Report — Jahrom University Self-Service Mobile Skin (v0.4.1)
 
 - **Date:** 2026-12-31
 - **Environment:** Headless Chromium 156.0.8078.114 (`390x844`, `deviceScaleFactor=2`, `mobile=true`), Node.js v18.20.4.
 - **Scope:** Local synthetic fixtures only (`tests/weekly-reservation.html`, `tests/login.html`, `tests/generic-form.html`, `tests/transactions.html`).
-- **Important honesty note:** All `PASS` results below apply strictly to local fake-data fixtures in headless Chromium. They are **not** a claim of live-site (`https://self.jahromu.ac.ir/`) or physical-device (Galaxy A34 / Firefox Android / Violentmonkey) verification; on-device verification must happen after installing `v0.4.0`.
+- **Important honesty note:** All `PASS` results below apply strictly to local fake-data fixtures in headless Chromium. They are **not** a claim of live-site (`https://self.jahromu.ac.ir/`) or physical-device (Galaxy A34 / Firefox Android / Violentmonkey) verification; on-device verification must happen after installing `v0.4.1`.
 
 ## Summary
 
@@ -32,3 +32,8 @@
 - **Form submission:** Sticky save button submitted `#form1` with `__VIEWSTATE` and all `ctl00$cphMain$...` field names intact.
 - **Drawer & logout:** Drawer opened with `12` live menu links + display-only user summary; logout triggered `window.__doPostBack('ctl00$logout', '')`.
 - **Toggle-off & re-enable:** Turning skin off removed `jss-active` and all injected nodes (leaving only `#jss-reopen-pill`) and restored legacy header/sidebar visibility; re-enabling restored a single clean instance.
+
+## v0.4.1 real-phone regression fixture
+- Weekly fixture now mirrors the v0.4.0 phone screenshot: 3 meal panels (heading+icon+bordered wrapper+own save), only lunch visible, collapsed accordion sidebar, giant date fieldset, credit only in sidebar, meal tabs as postback links, sidebar menu removed on meal switch.
+- Headless Chromium 390x844 harness: 25/25 PASS — credit/segmented/week visible, lunch active + «ذخیره ناهار», inactive panels stay hidden, each meal switch shows 7 full-width cards (min select 102px, zero label overlap, heading hidden), save label/click per meal drives that meal's original button, drawer renders 12 known paths after menu removal, bottom-nav fallback hrefs, week prev drives original, single shell, no overflow, toggle off/on.
+- Login and generic fixtures re-rendered headless without regression. Fixture-only; real-site markup is inferred from the screenshot, phone test still required.
