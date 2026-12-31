@@ -1,26 +1,34 @@
-# Test Report — jahrom-self-skin v0.3.0
+# Test Report — Jahrom University Self-Service Mobile Skin (v0.4.0)
 
-**Date:** 2026-12-31  
-**Environment:** Headless Node.js automated DOM + MutationObserver + getter-trap test harness running against local fake fixtures (`tests/*.html`) and built artifacts (`dist/*`), targeting mobile layout constraints (390×844 RTL, min tap target 44px, inputs ≥16px, zero horizontal overflow).  
-**Honesty / Scope Disclosure:** This report reflects **local fixture and static-audit testing only** — a fixture PASS is not a live-site or real-device claim. No requests were made to `https://self.jahromu.ac.ir/`, and no physical Galaxy A34 / Firefox Android browser rendering was performed in this sandbox; real-site and on-device verification happens after handoff.
+- **Date:** 2026-12-31
+- **Environment:** Headless Chromium 156.0.8078.114 (`390x844`, `deviceScaleFactor=2`, `mobile=true`), Node.js v18.20.4.
+- **Scope:** Local synthetic fixtures only (`tests/weekly-reservation.html`, `tests/login.html`, `tests/generic-form.html`, `tests/transactions.html`).
+- **Important honesty note:** All `PASS` results below apply strictly to local fake-data fixtures in headless Chromium. They are **not** a claim of live-site (`https://self.jahromu.ac.ir/`) or physical-device (Galaxy A34 / Firefox Android / Violentmonkey) verification; on-device verification must happen after installing `v0.4.0`.
 
----
+## Summary
 
-## Automated Test Suite Results (6/6 Passed)
-
-| # | Test Suite | Result | Key Assertions Verified |
+| Suite | Result | Console Errors | Notes |
 |---|---|---|---|
-| 1 | **Login Regression (B1–B7) + Sensitive-Field Trap + Toggle-Off** (`tests/login.html`, `/Login.aspx`) | **PASS** | Originally-hidden duplicate credentials stay hidden (`data-jss-orig-hidden="1"`); zero `#jss-menu-btn`, `#jss-bottomnav`, or `#jss-drawer` on login; announcements & vendor footer classified cleanly; single primary «ورود» button + secondary/SSO + recovery link; validation error moved directly above «ورود»; captcha image preserved and refresh handler intact; duplicate placeholders cleared; getter traps on password, duplicate password, and captcha `.value` never triggered; `disableSkin()` restores original DOM, positions, placeholders, and styles cleanly. |
-| 2 | **Weekly Reservation Post-Login Fixes (P1–P7) + Toggle-Off** (`tests/weekly-reservation.html`, `/Reservation/Reservation.aspx`) | **PASS** | **P1:** Legacy white top banner (`#ctl00_pnlTop`, inside `<form>` without `<header>` tag) and desktop footer (`#ctl00_pnlFooter`) marked `data-jss-hidden-chrome="1"` (`display: none !important`). **P2:** Legacy dark sidebar (`#ctl00_pnlMenuColumn`, inside `<form>` without `sidebar` class) marked `data-jss-hidden-chrome="1"`. **P3 & P4:** Main content (`#ctl00_cphMain_pnlContent`) NOT hidden, normalized to `width: 100%`, `float: none`, `background-color: transparent`, 7 day cards rendered with capped stagger (`data-jss-stagger="1"`), disabled past days preserved, whole-card tap toggles enabled checkbox only while skin is ON. **P6:** Both self credit (`اعتبار سلف: ۱۲۵,۰۰۰ ریال`) and restaurant credit (`اعتبار رستوران: ۴۰,۰۰۰ ریال`, normalized from Arabic `ريال`) extracted display-only BEFORE hiding chrome. **P7:** Drawer renders display-only user summary (`#jss-drawer-user`) + all 12 live menu links + working logout. `disableSkin()` restores legacy header, sidebar, and original inline styles (`width:50%`). |
-| 3 | **RTL Meal Segmented Control + Sliding Indicator + Week Switcher (P8)** (`tests/weekly-reservation.html`) | **PASS** | RTL order verified (`صبحانه` rightmost, `ناهار`, `شام`); `.jss-meal-indicator` present and `data-jss-active-idx` updates `1 -> 0 -> 2` while driving native `<select>` and dispatching `change`; week switcher prev/next drives native week `<select>`. |
-| 4 | **UpdatePanel Partial Postback, Sticky Save, Drawer & Logout (P5, P7, P8)** (`tests/weekly-reservation.html`) | **PASS** | Sticky save triggers original submit button with `__VIEWSTATE` intact; simulated UpdatePanel subtree replacement re-cardifies table idempotently with zero duplicate topbar/bottomnav/save bar and updates dynamic save label (`ذخیره صبحانه`); drawer opens via «بیشتر», closes via `Escape`, and logout invokes original `__doPostBack('ctl00$logout','')`. |
-| 5 | **Generic Authenticated Page Chrome Hiding + Transactions + Privacy** (`tests/transactions.html`, `tests/generic-form.html`) | **PASS** | On `tests/generic-form.html` (`/Survey/Survey_Answer.aspx`), legacy header (`#ctl00_pnlTop`) and sidebar (`#ctl00_pnlMenuColumn`) hidden (`data-jss-hidden-chrome="1"`), main body normalized (`data-jss-main-wrap="1"`, `width: 100%`), credit chip extracted, survey choice rows enhanced, toast lifted, `txtNewPasswordPlain` getter trap never triggered, and `localStorage` verified to contain boolean skin settings ONLY (zero personal data). Transactions table cardified and `.empty-grid` preserved. |
-| 6 | **Build Integrity, Security & Performance Budget** (`src/*`, `dist/*`, `index.html`) | **PASS** | `node --check` passes on `src/skin.js` and `dist/jahrom-self-skin.user.js`; `@version 0.3.0`, `@match https://self.jahromu.ac.ir/*`, `@grant none`, `@run-at document-end`, `@homepageURL`/`@updateURL`/`@downloadURL` verified; zero `@require` / `GM_xmlhttpRequest`; embedded CSS byte-identical to `src/skin.css` and JS verbatim to `src/skin.js`; zero network APIs and zero remote URLs in CSS; `backdrop-filter` used strictly on the 3 fixed chrome selectors (`#jss-topbar`, `#jss-bottomnav`, `#jss-sticky-save`) with `@supports` fallbacks and `prefers-reduced-motion` support; `index.html` badge updated to `نسخه ۰.۳.۰` with embedded WebP preserved. |
+| Weekly Reservation (`tests/weekly-reservation.html`, Q1–Q8 + Functional) | **PASS** | 0 | All Q1–Q8 layout, contrast, overlap, height, chrome-hiding, UpdatePanel partial postback, enabled-row interaction, drawer/logout `__doPostBack`, and toggle-off restore assertions passed |
+| Login (`tests/login.html`, Light + B1–B7) | **PASS** | 0 | Light theme, duplicate hidden credential pair stayed hidden, no nav/drawer, captcha 170px centered above input, 1 primary CTA, error banner above primary button, zero sensitive field reads |
+| Generic Authenticated (`tests/generic-form.html`) | **PASS** | 0 | Legacy header & sidebar hidden, light theme, full-width inputs (including untyped `<input>`), zero horizontal overflow |
+| Transactions (`tests/transactions.html`) | **PASS** | 0 | Table stacked into labelled rows (`8` cell labels), zero horizontal overflow |
+| Static Safety, Privacy & Build Reproducibility | **PASS** | 0 | Zero `backdrop-filter`, zero network/eval/cookie APIs, exact `@match`/`@grant`/URLs, `node --check` passed on `src/` & `dist/`, byte-identical rebuild SHA-256 |
 
----
+## Measured Q1–Q8 Results (`weekly-reservation.html` @ `390x844`)
 
-## Items Pending Real-Device Verification (Galaxy A34 / Firefox Android / Violentmonkey)
+- **Q1 (Meal segmented control):** All 3 buttons visible in RTL order (`صبحانه` rightmost `right=371px`, `ناهار` middle `right=252px`, `شام` leftmost `right=134px`), `48px` tall, contrast `13.91:1` inactive (`#17202A` on `#EAECF0`) and `3.80:1` active (`#FFFFFF` bold on `#0E9384`), zero bounding-box intersection with `#jss-credit-card`. Legacy radio/label tab strip hidden cleanly out of flow.
+- **Q2 (Credit card):** Single-line white card (`height <= 64px`), label (`اعتبار سلف`) and amount (`۱۲۵,۰۰۰ ریال`) fully contained inside card bounds (zero clipping); legacy `<fieldset>` credit box hidden.
+- **Q3 (No giant header card):** `<thead>` hidden (`display: none`, `height = 0px`); first day card starts `12px` below `#jss-week-bar` with zero empty header cards.
+- **Q4 (Real labels above fields):** `0` label/select bounding-box intersections across all 7 day cards; `سلف` and `غذا` labels verified strictly above their selects; `تعداد` label inline beside its `48px` select with zero overlap.
+- **Q5 (Calorie & price stats):** `کالری` and `مبلغ` aligned on the bottom row (`|top_cal - top_price| <= 2px`) with zero overlap and zero duplicated values.
+- **Q6 (Compact day cards, checkboxes & status chips):** `7` day cards, max card height `234px` (`<= 240px`), min checkbox size `24×24px`, all 7 status chips rendered readable Persian text (`غیرفعال`) replacing raw lock icons, and `disabled` attributes preserved.
+- **Q7 (Simple light theme & performance):** `body` background `rgb(246, 247, 249)` (`#F6F7F9`), ink `rgb(23, 32, 42)` (`#17202A`), `0` elements using `backdrop-filter`, zero horizontal overflow (`scrollWidth <= clientWidth`).
+- **Q8 (Controls & order):** Week bar displays `قبلی` / `هفته جاری` + Jalali range / `بعدی`; sticky save mirrors `ذخیره ناهار` and updates to `ذخیره صبحانه` on meal switch; bottom nav marks `رزرو` active.
 
-- Visual confirmation on live `https://self.jahromu.ac.ir/Reservation/Reservation.aspx` and other authenticated pages that the real Cullinan top banner and dark sidebar are completely removed from flow, main content renders full-width with readable glass cards, and both credit chips + drawer user summary populate cleanly.
-- Visual confirmation of P5 bottom clearance so the 7th day card (جمعه) scrolls cleanly above the sticky save pill and floating bottom dock with clean spacing between them.
-- Live 60fps scroll smoothness, UpdatePanel partial postback behavior on meal/week switch, and toggle-off restoration on Galaxy A34.
+## Functional & WebForms Checks
+
+- **Partial postback (UpdatePanel simulation):** Clicking `#jss-week-next` triggered original `btnNextWeek`, refreshed `#ctl00_cphMain_upReserve` with an enabled row and enabled select-all checkbox; `MutationObserver` re-applied idempotently (`1` topbar, `1` bottomnav, `1` meal-seg, legacy chrome still hidden), and the enabled row's checkbox and food `<select>` worked normally.
+- **Form submission:** Sticky save button submitted `#form1` with `__VIEWSTATE` and all `ctl00$cphMain$...` field names intact.
+- **Drawer & logout:** Drawer opened with `12` live menu links + display-only user summary; logout triggered `window.__doPostBack('ctl00$logout', '')`.
+- **Toggle-off & re-enable:** Turning skin off removed `jss-active` and all injected nodes (leaving only `#jss-reopen-pill`) and restored legacy header/sidebar visibility; re-enabling restored a single clean instance.

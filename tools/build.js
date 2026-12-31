@@ -11,8 +11,8 @@ const header = `// ==UserScript==
 // @name:fa      پوسته موبایل سامانه تغذیه دانشگاه جهرم
 // @namespace    https://self.jahromu.ac.ir/
 // @version      ${version}
-// @description  Voluntary, per-student dark minimal RTL mobile skin for self.jahromu.ac.ir (client-side only, zero network).
-// @description:fa پوسته موبایل تیره، ساده و راست‌به‌چپ برای سامانه تغذیه دانشگاه جهرم (کاملاً سمت کاربر و بدون درخواست شبکه).
+// @description  Voluntary, per-student simple light RTL mobile skin for self.jahromu.ac.ir (client-side only, zero network).
+// @description:fa پوسته موبایل روشن، ساده و راست‌به‌چپ برای سامانه تغذیه دانشگاه جهرم (کاملاً سمت کاربر و بدون درخواست شبکه).
 // @homepageURL  https://github.com/AMIRChs/jahrom-self-skin
 // @updateURL    https://raw.githubusercontent.com/AMIRChs/jahrom-self-skin/main/dist/jahrom-self-skin.user.js
 // @downloadURL  https://raw.githubusercontent.com/AMIRChs/jahrom-self-skin/main/dist/jahrom-self-skin.user.js
@@ -25,10 +25,10 @@ const header = `// ==UserScript==
 const bundle = header +
   "(function () {\n  \"use strict\";\n  window.__JSS_CSS__ = " + JSON.stringify(css) + ";\n})();\n\n" + js;
 fs.writeFileSync(path.join(root, "dist/jahrom-self-skin.user.js"), bundle);
-// Tiny bookmarklet loader: the full inline bookmarklet was ~114 KB, far above
-// Android bookmark limits. This loader pulls the same userscript file from
-// jsDelivr (GitHub CDN mirror) and runs it in the university page itself,
-// with the student's own IP/account. It may be blocked by the site's CSP.
+// Tiny bookmarklet loader: the full inline bookmarklet exceeds Android
+// bookmark limits. This loader pulls the same userscript file from jsDelivr
+// (GitHub CDN mirror) and runs it in the university page itself, with the
+// student's own IP/account. It may be blocked by the site's CSP.
 const loader =
   "javascript:(function(){" +
   "if(location.hostname!=='self.jahromu.ac.ir'){alert('اول برو توی سایت سلف دانشگاه، بعد این بوکمارک رو بزن.');return}" +

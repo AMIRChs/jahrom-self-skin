@@ -1,341 +1,1143 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.3.1 — Liquid Glass)
-   Scoped strictly under html.jss-active for instant, reversible toggle-off.
-   Zero external fonts, zero CDN, zero network requests.
-   Original CSS inspired by ZedSecure Liquid Glass design language,
-   Open Props token organization, Modern CSS Reset (scoped), Pico forms,
-   and Bootstrap responsive card patterns.
+   Jahrom University Self-Service Mobile Skin (v0.4.0 — Simple Light Theme)
+   Scoped under html.jss-active for instant, reversible toggle-off.
+   Zero external network calls, zero blur effects, zero heavy animation.
    ========================================================================== */
 
-/* Re-enable pill shown only when skin is toggled OFF */
-#jss-reopen-pill {
-  position: fixed;
-  inset-block-end: 16px;
-  inset-inline-end: 16px;
-  z-index: 2147483000;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(55, 224, 216, 0.45);
-  background: #0c1018;
-  color: #f4f7fb;
-  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 28px rgba(0, 0, 0, 0.5);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-#jss-reopen-pill:focus-visible {
-  outline: 2px solid #2dd4bf;
-  outline-offset: 2px;
-}
-
-/* ==========================================================================
-   Design Tokens — ZedSecure Liquid Glass translated to Web CSS
-   ========================================================================== */
 html.jss-active {
-  --jss-bg: #05070b;
-  --jss-bg-solid: #0c1017;
-  --jss-bg-elevated: #11151f;
-  --jss-glass: rgba(255, 255, 255, 0.055);
-  --jss-glass-strong: rgba(255, 255, 255, 0.085);
-  --jss-glass-input: rgba(255, 255, 255, 0.045);
-  --jss-glass-disabled: rgba(255, 255, 255, 0.028);
-  --jss-chrome-solid: #11151e;
-  --jss-chrome-glass: rgba(16, 20, 29, 0.78);
-  --jss-border: rgba(255, 255, 255, 0.09);
-  --jss-border-strong: rgba(255, 255, 255, 0.15);
-  --jss-specular: inset 0 1px 0 rgba(255, 255, 255, 0.13);
-  --jss-shadow-card: 0 16px 36px rgba(0, 0, 0, 0.44);
-  --jss-shadow-float: 0 18px 40px rgba(0, 0, 0, 0.58);
-
-  --jss-text: #f4f7fb;
-  --jss-muted: rgba(235, 235, 245, 0.68);
-  --jss-muted-2: rgba(235, 235, 245, 0.46);
-
-  --jss-accent: #2dd4bf;
-  --jss-accent-2: #00d2e0;
-  --jss-accent-grad: linear-gradient(135deg, #2dd4bf 0%, #00c8b3 100%);
-  --jss-accent-soft: rgba(45, 212, 191, 0.15);
-  --jss-accent-ink: #032220;
-
-  --jss-violet: #7a5cff;
-  --jss-violet-soft: rgba(122, 92, 255, 0.14);
-
-  --jss-danger: #ff5c6c;
-  --jss-danger-soft: rgba(255, 66, 69, 0.15);
-  --jss-danger-border: rgba(255, 92, 108, 0.40);
-
-  --jss-radius-sm: 14px;
-  --jss-radius-control: 18px;
-  --jss-radius-card: 24px;
-  --jss-radius-pill: 999px;
-
-  --jss-space-1: 4px;
-  --jss-space-2: 8px;
-  --jss-space-3: 12px;
-  --jss-space-4: 16px;
-  --jss-space-5: 20px;
-  --jss-space-6: 24px;
-
-  --jss-tap: 48px;
+  --jss-bg: #F6F7F9;
+  --jss-card: #FFFFFF;
+  --jss-ink: #17202A;
+  --jss-muted: #667085;
+  --jss-primary: #0E9384;
+  --jss-primary-hover: #0B7A6E;
+  --jss-primary-soft: #E6F6F4;
+  --jss-border: #E4E7EC;
+  --jss-input-border: #D0D5DD;
+  --jss-track: #EAECF0;
+  --jss-disabled-bg: #F9FAFB;
+  --jss-disabled-ctrl: #F2F4F7;
+  --jss-disabled-ink: #475467;
+  --jss-danger: #B42318;
+  --jss-danger-bg: #FEF3F2;
+  --jss-danger-border: #FECDCA;
+  --jss-success: #067647;
+  --jss-success-bg: #ECFDF3;
+  --jss-success-border: #ABEFC6;
+  --jss-info: #0E7490;
+  --jss-info-bg: #ECFEFF;
+  --jss-info-border: #A5F3FC;
+  --jss-radius-card: 16px;
+  --jss-radius-ctrl: 12px;
+  --jss-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
   --jss-font: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-  --jss-topbar-h: 62px;
-  --jss-bottomnav-h: 78px;
-  --jss-sticky-save-h: 0px;
-  --jss-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --jss-topbar-h: 56px;
+  --jss-bottomnav-h: 64px;
+  --jss-savebar-h: 68px;
   --jss-safe-top: env(safe-area-inset-top, 0px);
-
-  --jss-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --jss-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  color-scheme: dark;
+  --jss-safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
   direction: rtl;
   background-color: var(--jss-bg) !important;
-  overflow-x: clip;
-  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden !important;
 }
 
-html.jss-active.jss-has-sticky-save {
-  --jss-sticky-save-h: 78px;
-}
-
-html.jss-active.jss-page-login {
-  --jss-bottomnav-h: 0px;
-  --jss-sticky-save-h: 0px;
-}
-
-/* Credit chips add a second row to the fixed top bar; push content down. */
-html.jss-active.jss-has-credits body {
-  padding-block-start: calc(var(--jss-topbar-h) + var(--jss-safe-top) + var(--jss-space-3) + 38px) !important;
-}
-
-/* Scoped modern reset */
 html.jss-active *,
 html.jss-active *::before,
 html.jss-active *::after {
-  box-sizing: border-box;
+  box-sizing: border-box !important;
 }
 
-/* Respect originally-hidden elements (Bug B1): never reveal hidden subtrees */
-html.jss-active [data-jss-orig-hidden="1"],
-html.jss-active body form [data-jss-orig-hidden="1"],
-html.jss-active body form input[data-jss-orig-hidden="1"],
-html.jss-active body form table[data-jss-orig-hidden="1"],
-html.jss-active body form tr[data-jss-orig-hidden="1"],
-html.jss-active body form td[data-jss-orig-hidden="1"] {
-  display: none !important;
-  visibility: hidden !important;
-}
-
-/* Fixed subtle aurora ambient backdrop (cheap: 2 radial gradients, no blur) */
 html.jss-active body {
-  position: relative;
   margin: 0 !important;
-  padding-block-start: calc(var(--jss-topbar-h) + var(--jss-safe-top) + var(--jss-space-3)) !important;
-  padding-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + 44px) !important;
-  padding-inline: var(--jss-space-3) !important;
-  min-height: 100vh;
-  max-width: 100vw;
-  overflow-x: clip !important;
+  padding-top: calc(var(--jss-topbar-h) + var(--jss-safe-top) + 12px) !important;
+  padding-bottom: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom) + 28px) !important;
+  padding-inline: 14px !important;
   background-color: var(--jss-bg) !important;
   background-image: none !important;
-  color: var(--jss-text) !important;
+  color: var(--jss-ink) !important;
   font-family: var(--jss-font) !important;
-  font-size: 15px !important;
-  line-height: 1.65 !important;
-  text-align: start;
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+  direction: rtl !important;
+  overflow-x: hidden !important;
+  min-height: 100vh !important;
+  -webkit-text-size-adjust: 100%;
 }
 
-html.jss-active body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 75% 48% at 88% 4%, rgba(0, 210, 224, 0.14), transparent 68%),
-    radial-gradient(ellipse 70% 46% at 12% 78%, rgba(122, 92, 255, 0.12), transparent 68%),
-    linear-gradient(180deg, #090d14 0%, #05070b 55%, #030407 100%);
+html.jss-active.jss-has-sticky-save body {
+  padding-bottom: calc(var(--jss-bottomnav-h) + var(--jss-savebar-h) + var(--jss-safe-bottom) + 32px) !important;
 }
 
-html.jss-active.jss-reduce-effects body::before {
-  background: #05070b;
+html.jss-active.jss-page-login body {
+  padding-bottom: calc(var(--jss-safe-bottom) + 32px) !important;
 }
 
-html.jss-active img,
-html.jss-active svg,
-html.jss-active canvas {
-  max-width: 100%;
-  height: auto;
-}
-
-html.jss-active a {
-  color: var(--jss-accent);
-  text-decoration: none;
-}
-
-html.jss-active a:focus-visible,
-html.jss-active button:focus-visible,
-html.jss-active input:focus-visible,
-html.jss-active select:focus-visible,
-html.jss-active textarea:focus-visible,
-html.jss-active [tabindex]:focus-visible {
-  outline: 2px solid var(--jss-accent) !important;
-  outline-offset: 2px !important;
-}
-
-/* Hide legacy desktop chrome cleanly from page flow without deleting DOM nodes (P1, P2) */
+/* ==========================================================================
+   Hidden Original Elements, Legacy Chrome & Visually-Hidden Native Controls
+   ========================================================================== */
+html.jss-active [data-jss-orig-hidden="1"],
 html.jss-active [data-jss-hidden-chrome="1"],
-html.jss-active body form [data-jss-hidden-chrome="1"] {
+html.jss-active [data-jss-hidden-icon="1"],
+html.jss-active [data-jss-login-decor="1"] {
   display: none !important;
   visibility: hidden !important;
 }
 
 html.jss-active .jss-visually-hidden-control {
-  position: absolute !important;
+  position: fixed !important;
+  top: -9999px !important;
+  left: -9999px !important;
   width: 1px !important;
   height: 1px !important;
+  margin: 0 !important;
   padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
   border: 0 !important;
+  overflow: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
 }
 
 /* ==========================================================================
-   Keyframes (transform + opacity ONLY for 60fps on Galaxy A34)
+   Main Form & Authenticated Layout Normalization
    ========================================================================== */
-@keyframes jssCardEnter {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+html.jss-active form {
+  display: block !important;
+  width: 100% !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
-@keyframes jssToastUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+html.jss-active:not(.jss-page-login) [data-jss-main-wrap="1"] {
+  display: block !important;
+  float: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-inline: 0 !important;
+  padding: 0 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--jss-ink) !important;
+}
+
+html.jss-active a {
+  color: var(--jss-primary);
+}
+
+html.jss-active fieldset:not([data-jss-hidden-chrome="1"]) {
+  background: var(--jss-card) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-card) !important;
+  box-shadow: var(--jss-shadow) !important;
+  padding: 14px !important;
+  margin: 0 0 12px 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html.jss-active legend {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--jss-ink) !important;
+  padding: 0 6px !important;
 }
 
 /* ==========================================================================
-   Shell: Top App Bar (backdrop-filter allowed ONLY here, bottom nav, save bar)
+   Top App Bar (White, Clean, Single Row)
    ========================================================================== */
 html.jss-active #jss-topbar {
-  position: fixed;
-  inset-block-start: 0;
-  inset-inline: 0;
-  z-index: 9000;
-  padding-block-start: var(--jss-safe-top);
-  background: var(--jss-chrome-solid);
-  border-block-end: 1px solid var(--jss-border);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
-}
-
-@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
-  html.jss-active:not(.jss-reduce-effects) #jss-topbar {
-    background: var(--jss-chrome-glass);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
-  }
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 2147482000 !important;
+  background: var(--jss-card) !important;
+  border-bottom: 1px solid var(--jss-border) !important;
+  padding-top: var(--jss-safe-top) !important;
+  padding-inline: 12px !important;
+  box-shadow: var(--jss-shadow) !important;
 }
 
 html.jss-active .jss-topbar-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--jss-space-2);
-  min-height: var(--jss-topbar-h);
-  padding-inline: var(--jss-space-3);
-  max-width: 600px;
-  margin-inline: auto;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  height: var(--jss-topbar-h) !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
 }
 
 html.jss-active .jss-topbar-start {
-  display: flex;
-  align-items: center;
-  gap: var(--jss-space-2);
-  min-width: 0;
-  flex: 1;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
 }
 
 html.jss-active .jss-topbar-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--jss-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  color: var(--jss-ink) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
 html.jss-active .jss-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: var(--jss-radius-pill);
-  border: 1px solid var(--jss-border-strong);
-  background: var(--jss-glass);
-  box-shadow: var(--jss-specular);
-  color: var(--jss-text);
-  font-family: var(--jss-font);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 180ms var(--jss-spring), opacity 160ms var(--jss-ease);
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background: var(--jss-card) !important;
+  color: var(--jss-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
 }
 
 html.jss-active .jss-icon-btn:active {
-  transform: scale(0.95);
+  background: var(--jss-track) !important;
 }
 
 html.jss-active .jss-skin-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: var(--jss-radius-pill);
-  border: 1px solid var(--jss-border-strong);
-  background: var(--jss-glass);
-  box-shadow: var(--jss-specular);
-  color: var(--jss-text);
-  font-family: var(--jss-font);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 180ms var(--jss-spring);
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 40px !important;
+  padding: 6px 12px !important;
+  margin: 0 !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: 999px !important;
+  background: var(--jss-bg) !important;
+  color: var(--jss-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: background-color 120ms ease !important;
 }
 
 html.jss-active .jss-skin-toggle-btn:active {
-  transform: scale(0.97);
+  background: var(--jss-track) !important;
 }
 
-/* Bug B2 guarantee: never show hamburger/drawer/bottom-nav on login */
+/* ==========================================================================
+   Credit Card (One Simple White Card, Single Line, Display-Only)
+   ========================================================================== */
+html.jss-active #jss-credit-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 50px !important;
+  padding: 12px 16px !important;
+  margin: 0 0 12px 0 !important;
+  background: var(--jss-card) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-card) !important;
+  box-shadow: var(--jss-shadow) !important;
+  overflow: visible !important;
+}
+
+html.jss-active .jss-credit-label {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--jss-muted) !important;
+  line-height: 1.5 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+html.jss-active .jss-credit-value {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--jss-ink) !important;
+  line-height: 1.5 !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* ==========================================================================
+   Meal Segmented Control (Light-Grey Track, Primary Active Pill, RTL Order)
+   ========================================================================== */
+html.jss-active #jss-meal-seg {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  width: 100% !important;
+  padding: 4px !important;
+  margin: 0 0 12px 0 !important;
+  background: var(--jss-track) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: 14px !important;
+  direction: rtl !important;
+}
+
+html.jss-active .jss-meal-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 8px 6px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background-color: transparent !important;
+  color: var(--jss-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease, opacity 120ms ease !important;
+}
+
+html.jss-active .jss-meal-btn[aria-pressed="true"] {
+  background-color: var(--jss-primary) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: var(--jss-shadow) !important;
+}
+
+/* ==========================================================================
+   Week Switcher Bar (قبلی / هفته جاری + بازه / بعدی)
+   ========================================================================== */
+html.jss-active #jss-week-bar {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 6px 8px !important;
+  margin: 0 0 12px 0 !important;
+  background: var(--jss-card) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-card) !important;
+  box-shadow: var(--jss-shadow) !important;
+}
+
+html.jss-active .jss-week-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 48px !important;
+  min-width: 72px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background: var(--jss-bg) !important;
+  color: var(--jss-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
+}
+
+html.jss-active .jss-week-btn:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+
+html.jss-active .jss-week-label {
+  text-align: center !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--jss-ink) !important;
+  line-height: 1.45 !important;
+  padding: 0 4px !important;
+}
+
+html.jss-active .jss-week-range {
+  display: block !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--jss-muted) !important;
+  margin-top: 2px !important;
+}
+
+/* Optional quiet Select-All row (only rendered if functional/enabled) */
+html.jss-active #jss-select-all-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  margin: 0 0 10px 0 !important;
+  background: var(--jss-card) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  color: var(--jss-ink) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+html.jss-active #jss-select-all-row input[type="checkbox"] {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  margin: 0 !important;
+  accent-color: var(--jss-primary) !important;
+}
+
+/* Rules / Info Notice (quiet compact light strip if present) */
+html.jss-active [data-jss-rules-notice="1"] {
+  display: block !important;
+  width: 100% !important;
+  padding: 8px 12px !important;
+  margin: 0 0 10px 0 !important;
+  background: var(--jss-info-bg) !important;
+  border: 1px solid var(--jss-info-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  color: var(--jss-info) !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+/* ==========================================================================
+   Form Controls (Light, High-Contrast, >=48px Tap Targets, >=16px Font)
+   ========================================================================== */
+html.jss-active:not(.jss-page-login) input:not([type]),
+html.jss-active:not(.jss-page-login) input[type="text"],
+html.jss-active:not(.jss-page-login) input[type="password"],
+html.jss-active:not(.jss-page-login) input[type="email"],
+html.jss-active:not(.jss-page-login) input[type="tel"],
+html.jss-active:not(.jss-page-login) input[type="number"],
+html.jss-active:not(.jss-page-login) input[type="search"],
+html.jss-active:not(.jss-page-login) select {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+  border: 1px solid var(--jss-input-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background-color: var(--jss-card) !important;
+  background-image: none !important;
+  color: var(--jss-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+  box-shadow: none !important;
+}
+
+html.jss-active:not(.jss-page-login) textarea {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 96px !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  border: 1px solid var(--jss-input-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background-color: var(--jss-card) !important;
+  color: var(--jss-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+}
+
+html.jss-active select option {
+  background-color: var(--jss-card) !important;
+  color: var(--jss-ink) !important;
+}
+
+html.jss-active:not(.jss-page-login) input:disabled,
+html.jss-active:not(.jss-page-login) select:disabled,
+html.jss-active:not(.jss-page-login) textarea:disabled {
+  background-color: var(--jss-disabled-ctrl) !important;
+  color: var(--jss-disabled-ink) !important;
+  border-color: var(--jss-border) !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+}
+
+html.jss-active input[type="checkbox"] {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  margin: 0 !important;
+  accent-color: var(--jss-primary) !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+
+html.jss-active input[type="checkbox"]:disabled {
+  cursor: not-allowed !important;
+  opacity: 0.7 !important;
+}
+
+html.jss-active:not(.jss-page-login) button:not([data-jss-injected-btn="1"]),
+html.jss-active:not(.jss-page-login) input[type="submit"]:not([data-jss-injected-btn="1"]),
+html.jss-active:not(.jss-page-login) input[type="button"]:not([data-jss-injected-btn="1"]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 48px !important;
+  padding: 10px 16px !important;
+  margin: 6px 0 !important;
+  border: 0 !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background-color: var(--jss-primary) !important;
+  color: #FFFFFF !important;
+  font-family: var(--jss-font) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
+}
+
+html.jss-active:not(.jss-page-login) button:not([data-jss-injected-btn="1"]):disabled,
+html.jss-active:not(.jss-page-login) input[type="submit"]:disabled,
+html.jss-active:not(.jss-page-login) input[type="button"]:disabled {
+  background-color: #D0D5DD !important;
+  color: var(--jss-muted) !important;
+  cursor: not-allowed !important;
+}
+
+html.jss-active [data-jss-choice-row="1"] {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 48px !important;
+  padding: 8px 12px !important;
+  margin: 6px 0 !important;
+  background: var(--jss-card) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  color: var(--jss-ink) !important;
+}
+
+/* ==========================================================================
+   Cardified Tables — Shared Header Suppression (NO Giant Header Card!)
+   ========================================================================== */
+html.jss-active table[data-jss-cardified="1"] {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  border: 0 !important;
+  border-collapse: separate !important;
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] thead,
+html.jss-active table[data-jss-cardified="1"] tr[data-jss-header-row="1"] {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] > tbody {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ==========================================================================
+   Weekly Reservation Day Cards (Compact <= ~235px, Labels ABOVE Fields)
+   ========================================================================== */
+html.jss-active tr[data-jss-day-card="1"] {
+  display: grid !important;
+  grid-template-columns: 32px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 4px 8px !important;
+  width: 100% !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+  background: var(--jss-card) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-card) !important;
+  box-shadow: var(--jss-shadow) !important;
+  color: var(--jss-ink) !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"][data-jss-disabled="1"] {
+  background: var(--jss-disabled-bg) !important;
+  border-color: var(--jss-border) !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"][data-jss-checked="1"] {
+  border-color: var(--jss-primary) !important;
+  background: #F4FBF9 !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td {
+  display: block !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  min-width: 0 !important;
+  text-align: start !important;
+  vertical-align: middle !important;
+}
+
+/* Row 1: Header (Checkbox + Day/Date + Status Chip) */
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="check"] {
+  grid-row: 1 !important;
+  grid-column: 1 / 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  min-height: 26px !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="day"] {
+  grid-row: 1 !important;
+  grid-column: 2 / 4 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 26px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--jss-ink) !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"][data-jss-has-date-col="1"] > td[data-jss-col="day"] {
+  grid-column: 2 / 3 !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="date"] {
+  grid-row: 1 !important;
+  grid-column: 3 / 4 !important;
+  display: flex !important;
+  align-items: center !important;
+  min-height: 26px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--jss-muted) !important;
+  direction: ltr !important;
+  justify-content: flex-end !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"][data-jss-disabled="1"] > td[data-jss-col="day"] {
+  color: var(--jss-disabled-ink) !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="status"] {
+  grid-row: 1 !important;
+  grid-column: 4 / 5 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  min-height: 26px !important;
+}
+
+html.jss-active .jss-status-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 2px 10px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  white-space: nowrap !important;
+  background: var(--jss-track) !important;
+  color: var(--jss-disabled-ink) !important;
+  border: 1px solid var(--jss-border) !important;
+}
+
+html.jss-active .jss-status-chip[data-jss-status-kind="active"] {
+  background: var(--jss-success-bg) !important;
+  color: var(--jss-success) !important;
+  border-color: var(--jss-success-border) !important;
+}
+
+html.jss-active .jss-status-chip[data-jss-status-kind="locked"] {
+  background: var(--jss-danger-bg) !important;
+  color: var(--jss-danger) !important;
+  border-color: var(--jss-danger-border) !important;
+}
+
+/* Row 2: سلف (Real label ABOVE full-width 48px select) */
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="self"] {
+  grid-row: 2 !important;
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+/* Row 3: غذا (Real label ABOVE full-width 48px select) */
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="food"] {
+  grid-row: 3 !important;
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+html.jss-active .jss-field-label {
+  display: block !important;
+  position: static !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--jss-muted) !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+  text-align: start !important;
+}
+
+html.jss-active .jss-readonly-box {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 48px !important;
+  padding: 8px 12px !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background: var(--jss-disabled-ctrl) !important;
+  color: var(--jss-disabled-ink) !important;
+  font-size: 15px !important;
+}
+
+/* Row 4: Bottom Row — تعداد (inline label + 48px select) + کالری + مبلغ */
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="qty"] {
+  grid-row: 4 !important;
+  grid-column: 1 / 3 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 48px !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="qty"] .jss-field-label {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  padding: 0 !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="qty"] select {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="cal"],
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="price"] {
+  grid-row: 4 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  min-height: 48px !important;
+  padding: 4px 6px !important;
+  background: var(--jss-bg) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: 10px !important;
+  text-align: center !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="cal"] {
+  grid-column: 3 / 4 !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="price"] {
+  grid-column: 4 / 5 !important;
+}
+
+html.jss-active .jss-stat-label {
+  display: block !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--jss-muted) !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+}
+
+html.jss-active .jss-stat-val {
+  display: block !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--jss-ink) !important;
+  line-height: 1.3 !important;
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  white-space: nowrap !important;
+}
+
+/* Hide any duplicate plain-text food column when an interactive food select exists */
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="food-dup"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Generic Data Tables (Transactions, ePay, Messages, etc.)
+   ========================================================================== */
+html.jss-active table[data-jss-cardified="1"]:not([data-jss-weekly-table="1"]) > tbody > tr:not([data-jss-header-row="1"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  width: 100% !important;
+  padding: 12px 14px !important;
+  margin: 0 !important;
+  background: var(--jss-card) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-card) !important;
+  box-shadow: var(--jss-shadow) !important;
+}
+
+html.jss-active table[data-jss-cardified="1"]:not([data-jss-weekly-table="1"]) > tbody > tr > td {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #F2F4F7 !important;
+  padding: 6px 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  color: var(--jss-ink) !important;
+  font-size: 14px !important;
+}
+
+html.jss-active table[data-jss-cardified="1"]:not([data-jss-weekly-table="1"]) > tbody > tr > td:last-child {
+  border-bottom: 0 !important;
+}
+
+html.jss-active .jss-cell-label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--jss-muted) !important;
+  flex-shrink: 0 !important;
+}
+
+html.jss-active [data-jss-empty-state="1"] {
+  display: block !important;
+  width: 100% !important;
+  padding: 20px 16px !important;
+  margin: 8px 0 !important;
+  background: var(--jss-card) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-card) !important;
+  text-align: center !important;
+  color: var(--jss-muted) !important;
+  font-size: 15px !important;
+}
+
+/* ==========================================================================
+   Sticky Save Bar (Primary Full-Width Button Above Bottom Nav)
+   ========================================================================== */
+html.jss-active #jss-sticky-save {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom)) !important;
+  z-index: 2147482000 !important;
+  padding: 10px 14px !important;
+  background: var(--jss-card) !important;
+  border-top: 1px solid var(--jss-border) !important;
+}
+
+html.jss-active .jss-sticky-save-inner {
+  max-width: 560px !important;
+  margin: 0 auto !important;
+}
+
+html.jss-active #jss-sticky-save-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 10px 16px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background-color: var(--jss-primary) !important;
+  color: #FFFFFF !important;
+  font-family: var(--jss-font) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
+}
+
+html.jss-active #jss-sticky-save-btn:active {
+  background-color: var(--jss-primary-hover) !important;
+}
+
+html.jss-active #jss-sticky-save-btn:disabled {
+  background-color: #D0D5DD !important;
+  color: var(--jss-muted) !important;
+  cursor: not-allowed !important;
+}
+
+/* ==========================================================================
+   Bottom Navigation (Light White Bar, Top Border, 4 Items)
+   ========================================================================== */
+html.jss-active #jss-bottomnav {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 2147482100 !important;
+  background: var(--jss-card) !important;
+  border-top: 1px solid var(--jss-border) !important;
+  padding-bottom: var(--jss-safe-bottom) !important;
+}
+
+html.jss-active .jss-bottomnav-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  max-width: 560px !important;
+  height: var(--jss-bottomnav-h) !important;
+  margin: 0 auto !important;
+  padding: 4px 6px !important;
+  gap: 4px !important;
+}
+
+html.jss-active .jss-nav-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-height: 48px !important;
+  padding: 4px 2px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--jss-muted) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
+}
+
+html.jss-active .jss-nav-icon {
+  font-size: 18px !important;
+  line-height: 1.1 !important;
+}
+
+html.jss-active .jss-nav-item[data-jss-current="1"] {
+  background: var(--jss-primary-soft) !important;
+  color: var(--jss-primary) !important;
+  font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   Slide-in Navigation Drawer (Light, Simple)
+   ========================================================================== */
+html.jss-active #jss-drawer-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147482500 !important;
+  background: rgba(16, 24, 40, 0.42) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 150ms ease !important;
+}
+
+html.jss-active #jss-drawer-backdrop[data-jss-open="1"] {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+html.jss-active #jss-drawer {
+  position: fixed !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  right: 0 !important;
+  z-index: 2147482600 !important;
+  width: min(310px, 85vw) !important;
+  background: var(--jss-card) !important;
+  color: var(--jss-ink) !important;
+  border-left: 1px solid var(--jss-border) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-top: var(--jss-safe-top) !important;
+  padding-bottom: var(--jss-safe-bottom) !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 150ms ease !important;
+}
+
+html.jss-active #jss-drawer[data-jss-open="1"] {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+html.jss-active .jss-drawer-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--jss-border) !important;
+}
+
+html.jss-active .jss-drawer-title {
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: var(--jss-ink) !important;
+}
+
+html.jss-active .jss-drawer-body {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 12px !important;
+}
+
+html.jss-active .jss-drawer-user {
+  padding: 10px 12px !important;
+  margin-bottom: 10px !important;
+  background: var(--jss-bg) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+}
+
+html.jss-active .jss-drawer-user-name {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--jss-ink) !important;
+  line-height: 1.4 !important;
+}
+
+html.jss-active .jss-drawer-user-meta {
+  font-size: 13px !important;
+  color: var(--jss-muted) !important;
+  margin-top: 2px !important;
+}
+
+html.jss-active .jss-drawer-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+html.jss-active .jss-drawer-footer {
+  padding: 10px 12px !important;
+  border-top: 1px solid var(--jss-border) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+html.jss-active .jss-drawer-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background: transparent !important;
+  color: var(--jss-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  text-align: start !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
+}
+
+html.jss-active .jss-drawer-row:active {
+  background: var(--jss-track) !important;
+}
+
+html.jss-active .jss-drawer-row-danger {
+  background: var(--jss-danger-bg) !important;
+  color: var(--jss-danger) !important;
+  border: 1px solid var(--jss-danger-border) !important;
+  font-weight: 700 !important;
+}
+
+html.jss-active .jss-drawer-group-title {
+  font-size: 13px !important;
+  color: var(--jss-muted) !important;
+  padding: 8px 4px !important;
+}
+
+/* ==========================================================================
+   Toasts (Readable, Lifted Above Bottom Nav & Sticky Save Bar)
+   ========================================================================== */
+html.jss-active [data-jss-toast="1"] {
+  position: fixed !important;
+  left: 14px !important;
+  right: 14px !important;
+  bottom: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom) + 12px) !important;
+  z-index: 2147482300 !important;
+  max-width: 532px !important;
+  margin: 0 auto !important;
+  padding: 12px 14px !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background: var(--jss-info-bg) !important;
+  color: var(--jss-info) !important;
+  border: 1px solid var(--jss-info-border) !important;
+  box-shadow: var(--jss-shadow) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+
+html.jss-active.jss-has-sticky-save [data-jss-toast="1"] {
+  bottom: calc(var(--jss-bottomnav-h) + var(--jss-savebar-h) + var(--jss-safe-bottom) + 12px) !important;
+}
+
+html.jss-active [data-jss-toast="1"][data-jss-toast-type="error"] {
+  background: var(--jss-danger-bg) !important;
+  color: var(--jss-danger) !important;
+  border-color: var(--jss-danger-border) !important;
+}
+
+/* ==========================================================================
+   Login Page (Light Simple White Card, Large Captcha, Quiet Announcements)
+   ========================================================================== */
 html.jss-active.jss-page-login #jss-menu-btn,
 html.jss-active.jss-page-login #jss-bottomnav,
 html.jss-active.jss-page-login #jss-drawer,
@@ -343,749 +1145,134 @@ html.jss-active.jss-page-login #jss-drawer-backdrop {
   display: none !important;
 }
 
-html.jss-active .jss-credit-strip {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  padding: 0 var(--jss-space-3) var(--jss-space-2);
-  max-width: 600px;
-  margin-inline: auto;
-}
-
-html.jss-active .jss-credit-strip:empty {
-  display: none;
-}
-
-html.jss-active .jss-credit-chip {
-  display: inline-flex;
-  flex: 1 1 0;
-  min-width: 0;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: var(--jss-radius-pill);
-  background: var(--jss-accent-soft);
-  border: 1px solid rgba(45, 212, 191, 0.28);
-  box-shadow: var(--jss-specular);
-  color: var(--jss-text);
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ==========================================================================
-   Shell: Floating Liquid Glass Bottom Navigation (ZedSecure Pill Dock)
-   ========================================================================== */
-html.jss-active #jss-bottomnav {
-  position: fixed;
-  inset-block-end: calc(10px + var(--jss-safe-bottom));
-  inset-inline: var(--jss-space-3);
-  z-index: 9000;
-  max-width: 480px;
-  margin-inline: auto;
-  border-radius: var(--jss-radius-pill);
-  background: var(--jss-chrome-solid);
-  border: 1px solid var(--jss-border-strong);
-  box-shadow: var(--jss-specular), var(--jss-shadow-float);
-}
-
-@supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
-  html.jss-active:not(.jss-reduce-effects) #jss-bottomnav {
-    background: var(--jss-chrome-glass);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    backdrop-filter: blur(18px) saturate(160%);
-  }
-}
-
-html.jss-active .jss-bottomnav-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 5px;
-  gap: 4px;
-}
-
-html.jss-active .jss-nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 54px;
-  padding: 6px 4px;
-  border-radius: var(--jss-radius-pill);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--jss-muted);
-  font-family: var(--jss-font);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: center;
-  line-height: 1.2;
-  transition: transform 200ms var(--jss-spring), color 180ms var(--jss-ease), background-color 180ms var(--jss-ease);
-}
-
-html.jss-active .jss-nav-item:active {
-  transform: scale(0.95);
-}
-
-html.jss-active .jss-nav-item[data-jss-current="1"] {
-  background: rgba(45, 212, 191, 0.16);
-  border-color: rgba(45, 212, 191, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: var(--jss-accent);
-}
-
-html.jss-active .jss-nav-item[disabled] {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-html.jss-active .jss-nav-icon {
-  font-size: 17px;
-  line-height: 1;
-}
-
-/* ==========================================================================
-   Shell: Drawer
-   ========================================================================== */
-html.jss-active #jss-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9200;
-  background: rgba(0, 0, 0, 0.66);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 220ms var(--jss-ease);
-}
-
-html.jss-active #jss-drawer-backdrop[data-jss-open="1"] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-html.jss-active #jss-drawer {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
-  z-index: 9300;
-  width: min(86vw, 340px);
-  background: var(--jss-bg-elevated);
-  border-inline-end: 1px solid var(--jss-border-strong);
-  box-shadow: var(--jss-shadow-float);
-  display: flex;
-  flex-direction: column;
-  transform: translateX(105%);
-  transition: transform 280ms var(--jss-spring);
-  padding-block-start: var(--jss-safe-top);
-  padding-block-end: var(--jss-safe-bottom);
-}
-
-html.jss-active #jss-drawer[data-jss-open="1"] {
-  transform: translateX(0);
-}
-
-html.jss-active .jss-drawer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--jss-space-3) var(--jss-space-4);
-  border-block-end: 1px solid var(--jss-border);
-}
-
-html.jss-active .jss-drawer-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--jss-text);
-}
-
-html.jss-active .jss-drawer-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--jss-space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--jss-space-2);
-}
-
-html.jss-active .jss-drawer-group-title {
-  margin: var(--jss-space-2) var(--jss-space-2) var(--jss-space-1);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--jss-muted);
-}
-
-html.jss-active .jss-drawer-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-html.jss-active .jss-drawer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: var(--jss-tap);
-  padding: 10px 14px;
-  border-radius: var(--jss-radius-sm);
-  border: 1px solid var(--jss-border);
-  background: var(--jss-glass);
-  box-shadow: var(--jss-specular);
-  color: var(--jss-text);
-  font-family: var(--jss-font);
-  font-size: 14px;
-  font-weight: 500;
-  text-align: start;
-  cursor: pointer;
-  transition: transform 180ms var(--jss-spring);
-}
-
-html.jss-active .jss-drawer-row:active {
-  transform: scale(0.98);
-}
-
-html.jss-active .jss-drawer-row[data-jss-current="1"] {
-  border-color: rgba(45, 212, 191, 0.42);
-  background: var(--jss-accent-soft);
-  color: var(--jss-accent);
-  font-weight: 700;
-}
-
-html.jss-active .jss-drawer-row-danger {
-  border-color: var(--jss-danger-border);
-  background: var(--jss-danger-soft);
-  color: #ffd6d9;
-  font-weight: 600;
-}
-
-html.jss-active .jss-drawer-footer {
-  padding: var(--jss-space-3);
-  border-block-start: 1px solid var(--jss-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--jss-space-2);
-}
-
-/* Display-only User Summary Card inside Drawer (P7) */
-html.jss-active .jss-drawer-user {
-  padding: 12px 14px;
-  margin-block-end: var(--jss-space-2);
-  border-radius: var(--jss-radius-sm);
-  border: 1px solid rgba(45, 212, 191, 0.28);
-  background: var(--jss-accent-soft);
-  box-shadow: var(--jss-specular);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-html.jss-active .jss-drawer-user-name {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--jss-text);
-  line-height: 1.4;
-}
-
-html.jss-active .jss-drawer-user-meta {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--jss-muted);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.45;
-}
-
-/* ==========================================================================
-   Authenticated Layout Normalization (P3, P4 — Full-Width, No White Column)
-   ========================================================================== */
-html.jss-active:not(.jss-page-login) [data-jss-main-wrap="1"],
-html.jss-active:not(.jss-page-login) body > div:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
-html.jss-active:not(.jss-page-login) body > main:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
-html.jss-active:not(.jss-page-login) body > section:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
-html.jss-active:not(.jss-page-login) form > div:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]):not([data-jss-toast="1"]):not([data-jss-empty-state="1"]):not(.jss-visually-hidden-control),
-html.jss-active:not(.jss-page-login) form div:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]):not([data-jss-toast="1"]):not([data-jss-empty-state="1"]):not(.jss-card):not(.jss-visually-hidden-control),
-html.jss-active:not(.jss-page-login) form section:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
-html.jss-active:not(.jss-page-login) form main:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]) {
-  display: block !important;
-  float: none !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  margin-inline: 0 !important;
-  padding-inline: 0 !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  border-color: var(--jss-border) !important;
-  color: var(--jss-text) !important;
-}
-
-/* Strip white backgrounds & dark/white-on-white text inside authenticated content */
-html.jss-active:not(.jss-page-login) form p:not([data-jss-toast="1"]):not([data-jss-empty-state="1"]),
-html.jss-active:not(.jss-page-login) form span:not([data-jss-injected]):not([data-jss-toast="1"]):not([data-jss-empty-state="1"]),
-html.jss-active:not(.jss-page-login) form h1:not([data-jss-injected]),
-html.jss-active:not(.jss-page-login) form h2:not([data-jss-injected]),
-html.jss-active:not(.jss-page-login) form h3:not([data-jss-injected]),
-html.jss-active:not(.jss-page-login) form h4:not([data-jss-injected]) {
-  background-color: transparent !important;
-  background-image: none !important;
-  color: var(--jss-text) !important;
-  max-width: 100% !important;
-}
-
-/* Non-cardified legacy layout tables (master-page wrappers) stack cleanly */
-html.jss-active:not(.jss-page-login) form table:not([data-jss-cardified="1"]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
-html.jss-active:not(.jss-page-login) form table:not([data-jss-cardified="1"]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]) > tbody,
-html.jss-active:not(.jss-page-login) form table:not([data-jss-cardified="1"]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]) > tbody > tr:not([data-jss-hidden-chrome="1"]),
-html.jss-active:not(.jss-page-login) form table:not([data-jss-cardified="1"]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]) > tbody > tr:not([data-jss-hidden-chrome="1"]) > td:not([data-jss-hidden-chrome="1"]) {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  padding-inline: 0 !important;
-  float: none !important;
-}
-
-/* ==========================================================================
-   Main Content Container & Generic Form / Liquid Glass Card Layout
-   ========================================================================== */
-html.jss-active form {
-  max-width: 600px;
-  margin-inline: auto;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: var(--jss-space-3);
-}
-
-html.jss-active br {
-  display: none;
-}
-
-html.jss-active .jss-card,
-html.jss-active fieldset {
-  background: var(--jss-glass);
-  border: 1px solid var(--jss-border) !important;
-  border-radius: var(--jss-radius-card) !important;
-  box-shadow: var(--jss-specular), var(--jss-shadow-card);
-  padding: var(--jss-space-4) !important;
-  margin: 0 !important;
-  width: 100%;
-  max-width: 100%;
-}
-
-html.jss-active.jss-reduce-effects .jss-card,
-html.jss-active.jss-reduce-effects fieldset {
-  background: var(--jss-bg-solid);
-  box-shadow: none;
-}
-
-html.jss-active legend {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--jss-text);
-  padding: 0 var(--jss-space-2);
-  margin-block-end: var(--jss-space-2);
-}
-
-html.jss-active label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--jss-muted);
-  width: 100%;
-}
-
-html.jss-active label:has(input[type="radio"]),
-html.jss-active label:has(input[type="checkbox"]),
-html.jss-active label[data-jss-choice-row="1"] {
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  min-height: var(--jss-tap);
-  padding: 10px 14px;
-  border-radius: var(--jss-radius-sm);
-  border: 1px solid var(--jss-border);
-  background: var(--jss-glass);
-  box-shadow: var(--jss-specular);
-  color: var(--jss-text);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-/* Dark Glass Inputs (52px+, 16px font to prevent mobile zoom) */
-html.jss-active input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]):not([data-jss-orig-hidden="1"]),
-html.jss-active select:not([data-jss-orig-hidden="1"]),
-html.jss-active textarea:not([data-jss-orig-hidden="1"]) {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-height: 48px !important;
-  height: auto !important;
-  max-height: 56px !important;
-  padding: 11px 16px !important;
-  border-radius: var(--jss-radius-control) !important;
-  border: 1px solid var(--jss-border-strong) !important;
-  background-color: var(--jss-glass-input) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  color: var(--jss-text) !important;
-  -webkit-text-fill-color: var(--jss-text) !important;
-  caret-color: var(--jss-accent) !important;
-  font-family: var(--jss-font) !important;
-  font-size: 16px !important;
-  line-height: 1.4 !important;
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-html.jss-active input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]):focus,
-html.jss-active select:focus,
-html.jss-active textarea:focus {
-  border-color: var(--jss-accent) !important;
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-  outline: none !important;
-}
-
-html.jss-active select {
-  background-color: #10151f !important;
-  background-image: linear-gradient(45deg, transparent 50%, var(--jss-muted) 50%),
-    linear-gradient(135deg, var(--jss-muted) 50%, transparent 50%);
-  background-position: 16px 50%, 11px 50%;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-  padding-inline-end: 36px !important;
-}
-
-html.jss-active select option {
-  background-color: #10151f;
-  color: #f4f7fb;
-}
-
-html.jss-active textarea {
-  min-height: 96px !important;
-  max-height: none !important;
-  height: auto !important;
-  resize: vertical;
-}
-
-html.jss-active input[type="checkbox"],
-html.jss-active input[type="radio"] {
-  width: 22px !important;
-  height: 22px !important;
-  min-width: 22px !important;
-  min-height: 22px !important;
-  accent-color: var(--jss-accent);
-  cursor: pointer;
-  margin: 0 !important;
-}
-
-html.jss-active input:disabled,
-html.jss-active select:disabled,
-html.jss-active textarea:disabled,
-html.jss-active button:disabled {
-  opacity: 0.48 !important;
-  cursor: not-allowed !important;
-}
-
-/* Generic Buttons on non-login pages */
-html.jss-active:not(.jss-page-login) button:not([data-jss-injected-btn="1"]):not([data-jss-role]),
-html.jss-active:not(.jss-page-login) input[type="submit"]:not([data-jss-role]),
-html.jss-active:not(.jss-page-login) input[type="button"]:not([data-jss-role]) {
-  width: 100%;
-  min-height: 52px !important;
-  padding: 12px 18px !important;
-  border-radius: var(--jss-radius-control) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  background: var(--jss-accent-grad) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 22px rgba(0, 200, 179, 0.24) !important;
-  color: var(--jss-accent-ink) !important;
-  font-family: var(--jss-font) !important;
-  font-size: 15px !important;
-  font-weight: 800 !important;
-  cursor: pointer;
-  transition: transform 180ms var(--jss-spring);
-}
-
-html.jss-active:not(.jss-page-login) button:not([data-jss-injected-btn="1"]):active,
-html.jss-active:not(.jss-page-login) input[type="submit"]:active {
-  transform: scale(0.97);
-}
-
-/* ==========================================================================
-   Login Page (v0.2.0 — Liquid Glass + Fixes B1 through B8)
-   ========================================================================== */
 html.jss-active.jss-page-login form {
-  margin-block-start: var(--jss-space-3);
-  max-width: 440px;
-  background: var(--jss-glass) !important;
+  max-width: 420px !important;
+  margin: 8px auto 0 !important;
+  padding: 20px 16px !important;
+  background: var(--jss-card) !important;
   border: 1px solid var(--jss-border) !important;
   border-radius: var(--jss-radius-card) !important;
-  box-shadow: var(--jss-specular), var(--jss-shadow-card) !important;
-  padding: var(--jss-space-5) var(--jss-space-4) !important;
-  overflow: hidden;
-  animation: jssCardEnter 300ms var(--jss-spring) both;
-}
-
-/* Strip legacy yellow background / plate photo ONLY on non-hidden containers */
-html.jss-active.jss-page-login body > div:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login body > section:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login body > header:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login body > footer:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form div:not([data-jss-injected]):not([data-jss-orig-hidden="1"]):not([data-jss-login-error="1"]):not([data-jss-role="announcements-list"]),
-html.jss-active.jss-page-login form section:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form table:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form tbody:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form tr:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form td:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form th:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form span:not([data-jss-injected]):not([data-jss-orig-hidden="1"]):not([data-jss-login-error="1"]),
-html.jss-active.jss-page-login form p:not([data-jss-orig-hidden="1"]):not([data-jss-login-error="1"]) {
-  background-image: none !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-  max-width: 100% !important;
-}
-
-/* Stack legacy login layout tables ONLY when not originally hidden (Bug B1) */
-html.jss-active.jss-page-login form table:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form tbody:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form tr:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form td:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form th:not([data-jss-orig-hidden="1"]) {
-  display: block !important;
-  width: 100% !important;
-  padding: 0 !important;
-  border: 0 !important;
-  float: none !important;
-}
-
-html.jss-active.jss-page-login form > *:not([data-jss-orig-hidden="1"]),
-html.jss-active.jss-page-login form div:not([data-jss-injected]):not([data-jss-orig-hidden="1"]) {
-  float: none !important;
-  max-width: 100% !important;
-}
-
-/* Decorative/banner images hidden cleanly */
-html.jss-active.jss-page-login [data-jss-login-decor="1"] {
-  display: none !important;
-}
-
-html.jss-active.jss-page-login form h1,
-html.jss-active.jss-page-login form h2,
-html.jss-active.jss-page-login form h3 {
-  color: var(--jss-text) !important;
-  text-align: center;
-  margin-block: 0 var(--jss-space-2);
+  box-shadow: var(--jss-shadow) !important;
 }
 
 html.jss-active.jss-page-login .jss-login-label {
-  display: block;
-  margin-block: var(--jss-space-2) 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--jss-muted);
-  text-align: start;
-}
-
-/* Visible login inputs only (never reveal hidden inputs — Bug B1) */
-html.jss-active.jss-page-login body form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]):not([data-jss-orig-hidden="1"]) {
   display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  min-height: 52px !important;
-  margin-inline: 0 !important;
-  margin-block-end: var(--jss-space-2) !important;
-  padding: 12px 16px !important;
-  border-radius: var(--jss-radius-control) !important;
-  border: 1px solid var(--jss-border-strong) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  background-image: none !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
-  color: var(--jss-text) !important;
-  -webkit-text-fill-color: var(--jss-text) !important;
-  caret-color: var(--jss-accent) !important;
-  font-family: var(--jss-font) !important;
-  font-size: 16px !important;
-  line-height: 1.4 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--jss-ink) !important;
+  margin: 12px 0 6px 0 !important;
   text-align: start !important;
-  appearance: none;
-  -webkit-appearance: none;
 }
 
-html.jss-active.jss-page-login body form input::placeholder {
-  color: var(--jss-muted-2) !important;
-  -webkit-text-fill-color: var(--jss-muted-2) !important;
-  opacity: 1 !important;
-}
-
-html.jss-active.jss-page-login body form input:focus {
-  border-color: var(--jss-accent) !important;
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
-  outline: none !important;
-}
-
-html.jss-active.jss-page-login body form input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #10151f inset !important;
-  -webkit-text-fill-color: var(--jss-text) !important;
-  caret-color: var(--jss-accent) !important;
-}
-
-/* Bug B6: Captcha image centered <=220px on light backing, full-width input below */
 html.jss-active.jss-page-login [data-jss-captcha-box="1"] {
   display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
   justify-content: center !important;
-  width: 100% !important;
-  align-self: stretch !important;
-  margin-inline: auto !important;
-  margin-block: var(--jss-space-2) var(--jss-space-1) !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  text-align: center !important;
+  align-items: center !important;
+  margin: 14px auto 8px auto !important;
+  padding: 8px !important;
+  background: var(--jss-bg) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
 }
 
 html.jss-active.jss-page-login img[data-jss-captcha-img="1"] {
   display: block !important;
   width: auto !important;
-  max-width: min(220px, 78vw) !important;
-  min-width: 150px !important;
+  min-width: 170px !important;
+  max-width: min(220px, 76vw) !important;
   height: auto !important;
-  margin-inline: auto !important;
-  padding: 8px 12px !important;
-  border-radius: var(--jss-radius-sm) !important;
-  border: 1px solid var(--jss-border-strong) !important;
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  object-fit: contain;
+  margin: 12px auto 8px auto !important;
+  padding: 6px !important;
+  background: #FFFFFF !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: 10px !important;
 }
 
-html.jss-active.jss-page-login a:has(> img[data-jss-captcha-img="1"]),
-html.jss-active.jss-page-login button:has(> img[data-jss-captcha-img="1"]) {
+html.jss-active.jss-page-login [data-jss-captcha-box="1"] img[data-jss-captcha-img="1"] {
+  margin: 0 auto !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+html.jss-active.jss-page-login [data-jss-login-error="1"] {
+  display: block !important;
+  width: 100% !important;
+  margin: 12px 0 10px 0 !important;
+  padding: 10px 12px !important;
+  background: var(--jss-danger-bg) !important;
+  border: 1px solid var(--jss-danger-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  color: var(--jss-danger) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+}
+
+html.jss-active.jss-page-login [data-jss-role="primary-btn"] {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   width: 100% !important;
-  max-width: 100% !important;
   min-height: 48px !important;
-  margin-inline: auto !important;
-  padding: 0 !important;
+  margin: 12px 0 8px 0 !important;
+  padding: 10px 16px !important;
   border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  cursor: pointer;
-}
-
-/* Bug B5: Validation / captcha error banner directly above login button */
-html.jss-active.jss-page-login [data-jss-login-error="1"] {
-  display: block !important;
-  width: 100% !important;
-  margin-block: var(--jss-space-2) !important;
-  padding: 11px 14px !important;
-  border-radius: var(--jss-radius-sm) !important;
-  border: 1px solid var(--jss-danger-border) !important;
-  background: var(--jss-danger-soft) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  color: #ffd6d9 !important;
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  text-align: center !important;
-  line-height: 1.55 !important;
-}
-
-/* Bug B4: Button hierarchy on Login — ONLY one teal primary («ورود») */
-html.jss-active.jss-page-login [data-jss-role="primary-btn"] {
-  display: block !important;
-  width: 100% !important;
-  min-height: 54px !important;
-  margin-block: var(--jss-space-2) !important;
-  padding: 13px 20px !important;
-  border-radius: var(--jss-radius-control) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  background: var(--jss-accent-grad) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(0, 200, 179, 0.26) !important;
-  color: var(--jss-accent-ink) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background-color: var(--jss-primary) !important;
+  color: #FFFFFF !important;
   font-family: var(--jss-font) !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
-  cursor: pointer;
-  transition: transform 180ms var(--jss-spring);
-}
-
-html.jss-active.jss-page-login [data-jss-role="primary-btn"]:active {
-  transform: scale(0.97);
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
 }
 
 html.jss-active.jss-page-login [data-jss-role="secondary-btn"] {
-  display: block !important;
-  width: 100% !important;
-  min-height: 48px !important;
-  margin-block: 6px !important;
-  padding: 10px 16px !important;
-  border-radius: var(--jss-radius-control) !important;
-  border: 1px solid var(--jss-border-strong) !important;
-  background: var(--jss-glass) !important;
-  box-shadow: var(--jss-specular) !important;
-  color: var(--jss-text) !important;
-  font-family: var(--jss-font) !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  cursor: pointer;
-  transition: transform 180ms var(--jss-spring);
-}
-
-html.jss-active.jss-page-login [data-jss-role="secondary-btn"]:active {
-  transform: scale(0.97);
-}
-
-html.jss-active.jss-page-login [data-jss-role="recovery-link"] {
-  display: inline-flex !important;
+  display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   width: 100% !important;
-  min-height: 44px !important;
-  margin-block: 4px !important;
-  padding: 6px 12px !important;
-  border: 0 !important;
-  border-radius: var(--jss-radius-sm) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--jss-accent) !important;
-  font-size: 13.5px !important;
+  min-height: 48px !important;
+  margin: 8px 0 !important;
+  padding: 10px 14px !important;
+  border: 1px solid var(--jss-input-border) !important;
+  border-radius: var(--jss-radius-ctrl) !important;
+  background-color: var(--jss-card) !important;
+  color: var(--jss-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
-  text-align: center !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
 }
 
-/* Bug B3: Quiet announcements list & compact muted footer (never giant buttons!) */
+html.jss-active.jss-page-login [data-jss-role="recovery-link"] {
+  display: block !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  line-height: 44px !important;
+  margin: 6px 0 !important;
+  text-align: center !important;
+  color: var(--jss-primary) !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
 html.jss-active.jss-page-login [data-jss-role="announcements-heading"] {
   display: block !important;
   width: 100% !important;
-  min-height: auto !important;
-  margin-block: var(--jss-space-4) var(--jss-space-2) !important;
-  padding: var(--jss-space-3) 2px 4px !important;
+  margin: 18px 0 6px 0 !important;
+  padding: 8px 0 4px 0 !important;
   border: 0 !important;
-  border-block-start: 1px solid var(--jss-border) !important;
-  border-radius: 0 !important;
+  border-top: 1px solid var(--jss-border) !important;
   background: transparent !important;
-  box-shadow: none !important;
   color: var(--jss-muted) !important;
   font-size: 13px !important;
   font-weight: 700 !important;
   text-align: start !important;
-  cursor: default;
 }
 
 html.jss-active.jss-page-login [data-jss-role="announcements-list"] {
@@ -1094,394 +1281,36 @@ html.jss-active.jss-page-login [data-jss-role="announcements-list"] {
   padding: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 4px !important;
-  width: 100% !important;
-}
-
-html.jss-active.jss-page-login [data-jss-role="announcements-list"] li {
-  list-style: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  gap: 6px !important;
 }
 
 html.jss-active.jss-page-login [data-jss-role="announcement-item"] {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100% !important;
-  min-height: 44px !important;
-  padding: 8px 12px !important;
-  border-radius: 12px !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
-  background: rgba(255, 255, 255, 0.03) !important;
-  box-shadow: none !important;
-  color: var(--jss-muted) !important;
+  display: block !important;
+  padding: 6px 8px !important;
+  border-radius: 8px !important;
+  background: var(--jss-bg) !important;
+  color: var(--jss-ink) !important;
   font-size: 13px !important;
-  font-weight: 500 !important;
+  line-height: 1.5 !important;
   text-align: start !important;
-  line-height: 1.45 !important;
-}
-
-html.jss-active.jss-page-login [data-jss-role="footer"],
-html.jss-active.jss-page-login [data-jss-role="footer"] * {
-  color: var(--jss-muted-2) !important;
-  font-size: 12px !important;
-  font-weight: 400 !important;
-  line-height: 1.6 !important;
-  text-align: center !important;
+  text-decoration: none !important;
 }
 
 html.jss-active.jss-page-login [data-jss-role="footer"] {
-  margin-block-start: var(--jss-space-4) !important;
-  padding-block-start: var(--jss-space-3) !important;
-  border-block-start: 1px solid var(--jss-border) !important;
+  display: block !important;
+  margin-top: 18px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--jss-border) !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  color: var(--jss-muted) !important;
 }
 
 html.jss-active.jss-page-login [data-jss-role="footer-link"] {
   display: inline !important;
-  width: auto !important;
-  min-height: auto !important;
-  padding: 0 4px !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
   color: var(--jss-muted) !important;
   text-decoration: underline !important;
-  text-underline-offset: 3px;
-}
-
-/* ==========================================================================
-   Weekly Reservation: Sliding RTL Meal Control, Week Bar, Day Cards, Save Bar
-   ========================================================================== */
-html.jss-active #jss-meal-seg {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 5px;
-  border-radius: var(--jss-radius-pill);
-  background: var(--jss-glass);
-  border: 1px solid var(--jss-border);
-  box-shadow: var(--jss-specular);
-  direction: rtl;
-  isolation: isolate;
-}
-
-html.jss-active .jss-meal-indicator {
-  position: absolute;
-  inset-block: 5px;
-  inset-inline-start: 5px;
-  width: calc((100% - 10px) / 3);
-  border-radius: var(--jss-radius-pill);
-  background: var(--jss-accent-grad);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 16px rgba(0, 200, 179, 0.25);
-  z-index: 0;
-  pointer-events: none;
-  transform: translateX(0%);
-  transition: transform 280ms var(--jss-spring);
-}
-
-html.jss-active #jss-meal-seg[data-jss-active-idx="1"] .jss-meal-indicator {
-  transform: translateX(-100%);
-}
-
-html.jss-active #jss-meal-seg[data-jss-active-idx="2"] .jss-meal-indicator {
-  transform: translateX(-200%);
-}
-
-html.jss-active .jss-meal-btn {
-  position: relative;
-  z-index: 1;
-  min-height: var(--jss-tap);
-  border-radius: var(--jss-radius-pill);
-  border: 0;
-  background: transparent;
-  color: var(--jss-muted);
-  font-family: var(--jss-font);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: color 180ms var(--jss-ease), transform 180ms var(--jss-spring);
-}
-
-html.jss-active .jss-meal-btn:active {
-  transform: scale(0.96);
-}
-
-html.jss-active .jss-meal-btn[aria-pressed="true"] {
-  color: var(--jss-accent-ink);
-}
-
-html.jss-active #jss-week-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--jss-space-2);
-  padding: 6px;
-  border-radius: var(--jss-radius-pill);
-  background: var(--jss-glass);
-  border: 1px solid var(--jss-border);
-  box-shadow: var(--jss-specular);
-}
-
-html.jss-active .jss-week-label {
-  flex: 1;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--jss-text);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.jss-active .jss-week-btn {
-  min-width: var(--jss-tap);
-  min-height: var(--jss-tap);
-  padding: 0 14px;
-  border-radius: var(--jss-radius-pill);
-  border: 1px solid var(--jss-border);
-  background: var(--jss-glass-strong);
-  box-shadow: var(--jss-specular);
-  color: var(--jss-text);
-  font-family: var(--jss-font);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 180ms var(--jss-spring);
-}
-
-html.jss-active .jss-week-btn:active {
-  transform: scale(0.96);
-}
-
-/* Sticky Glass Save Bar above floating bottom nav */
-html.jss-active #jss-sticky-save {
-  position: fixed;
-  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom) + 14px);
-  inset-inline: var(--jss-space-3);
-  z-index: 8900;
-  max-width: 480px;
-  margin-inline: auto;
-  padding: 6px;
-  border-radius: var(--jss-radius-pill);
-  background: var(--jss-chrome-solid);
-  border: 1px solid var(--jss-border-strong);
-  box-shadow: var(--jss-specular), var(--jss-shadow-float);
-}
-
-@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
-  html.jss-active:not(.jss-reduce-effects) #jss-sticky-save {
-    background: var(--jss-chrome-glass);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
-  }
-}
-
-html.jss-active .jss-sticky-save-inner {
-  width: 100%;
-}
-
-html.jss-active #jss-sticky-save-btn {
-  width: 100%;
-  min-height: 50px;
-  border-radius: var(--jss-radius-pill);
-  border: 0;
-  background: var(--jss-accent-grad);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
-  color: var(--jss-accent-ink);
-  font-family: var(--jss-font);
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 180ms var(--jss-spring);
-}
-
-html.jss-active #jss-sticky-save-btn:active {
-  transform: scale(0.97);
-}
-
-html.jss-active #jss-sticky-save-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* ==========================================================================
-   Tables -> Liquid Glass Day/Row Cards (zero DOM cloning, no backdrop-filter)
-   ========================================================================== */
-html.jss-active table[data-jss-cardified="1"] {
-  display: block !important;
-  width: 100% !important;
-  border: 0 !important;
-  background: transparent !important;
-  border-collapse: separate !important;
-}
-
-html.jss-active table[data-jss-cardified="1"] thead {
-  display: none !important;
-}
-
-html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead {
-  display: block !important;
-  margin-block-end: var(--jss-space-2);
-}
-
-html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead > tr {
-  display: flex !important;
-  align-items: center;
-  gap: var(--jss-space-2);
-  padding: 8px var(--jss-space-4);
-  border-radius: var(--jss-radius-sm);
-  border: 1px dashed var(--jss-border-strong);
-  background: var(--jss-glass);
-  color: var(--jss-muted);
-  font-size: 12px;
-}
-
-html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead th {
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--jss-muted) !important;
-  padding: 2px !important;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: var(--jss-space-3) !important;
-  width: 100% !important;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: var(--jss-space-2) !important;
-  padding: var(--jss-space-4) !important;
-  border-radius: var(--jss-radius-card) !important;
-  border: 1px solid var(--jss-border) !important;
-  background: var(--jss-glass) !important;
-  box-shadow: var(--jss-specular), var(--jss-shadow-card) !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  transition: transform 180ms var(--jss-spring), border-color 180ms var(--jss-ease);
-}
-
-/* Capped card stagger entrance (first 8 cards only, once per render) */
-html.jss-active:not(.jss-reduce-effects) table[data-jss-cardified="1"] tbody > tr[data-jss-stagger="1"] {
-  animation: jssCardEnter 280ms var(--jss-spring) both;
-}
-html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(2) { animation-delay: 30ms; }
-html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(3) { animation-delay: 60ms; }
-html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(4) { animation-delay: 90ms; }
-html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(5) { animation-delay: 120ms; }
-html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(6) { animation-delay: 150ms; }
-html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(7) { animation-delay: 180ms; }
-html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(8) { animation-delay: 210ms; }
-
-html.jss-active.jss-reduce-effects table[data-jss-cardified="1"] tbody > tr {
-  background: var(--jss-bg-solid) !important;
-  box-shadow: none !important;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-disabled="1"] {
-  background: var(--jss-glass-disabled) !important;
-  border-color: rgba(255, 255, 255, 0.05) !important;
-  opacity: 0.62;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-checked="1"] {
-  border-color: rgba(45, 212, 191, 0.52) !important;
-  background: rgba(45, 212, 191, 0.07) !important;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-day-card="1"]:not([data-jss-disabled="1"]) {
-  cursor: pointer;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr > td {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: var(--jss-space-3) !important;
-  padding: 5px 0 !important;
-  border: 0 !important;
-  border-block-end: 1px solid rgba(255, 255, 255, 0.055) !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  color: var(--jss-text) !important;
-  background: transparent !important;
-  font-variant-numeric: tabular-nums;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr > td:last-child {
-  border-block-end: 0 !important;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr > td[data-jss-label]::before {
-  content: attr(data-jss-label);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--jss-muted);
-  flex-shrink: 0;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr > td:has(select),
-html.jss-active table[data-jss-cardified="1"] tbody > tr > td[data-jss-has-select="1"] {
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 6px !important;
-}
-
-html.jss-active table[data-jss-cardified="1"] tbody > tr > td[data-jss-col="day"] {
-  font-size: 16px !important;
-  font-weight: 800 !important;
-  color: var(--jss-accent) !important;
-}
-
-/* Empty grid message always visible */
-html.jss-active .empty-grid,
-html.jss-active [data-jss-empty-state="1"] {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  padding: var(--jss-space-4) !important;
-  border-radius: var(--jss-radius-card) !important;
-  border: 1px dashed var(--jss-border-strong) !important;
-  background: var(--jss-glass) !important;
-  color: var(--jss-muted) !important;
-  text-align: center !important;
-  font-size: 14px !important;
-  margin: var(--jss-space-2) 0 !important;
-}
-
-/* ==========================================================================
-   Toasts (lifted cleanly above floating bottom nav & sticky save bar)
-   ========================================================================== */
-html.jss-active [data-jss-toast="1"] {
-  position: fixed !important;
-  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + 24px) !important;
-  inset-inline: var(--jss-space-3) !important;
-  max-width: 480px !important;
-  margin-inline: auto !important;
-  z-index: 9500 !important;
-  padding: 12px 16px !important;
-  border-radius: var(--jss-radius-control) !important;
-  background: #101b24 !important;
-  border: 1px solid rgba(45, 212, 191, 0.42) !important;
-  box-shadow: var(--jss-specular), var(--jss-shadow-float) !important;
-  color: var(--jss-text) !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  min-height: 44px;
-  animation: jssToastUp 240ms var(--jss-spring) both;
-}
-
-html.jss-active [data-jss-toast="1"][data-jss-toast-type="error"] {
-  background: #271118 !important;
-  border-color: var(--jss-danger-border) !important;
-  color: #ffe4e6 !important;
+  font-size: 12px !important;
 }
 
 /* ==========================================================================
@@ -1491,17 +1320,29 @@ html.jss-active [data-jss-toast="1"][data-jss-toast-type="error"] {
   html.jss-active *,
   html.jss-active *::before,
   html.jss-active *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-delay: 0ms !important;
-    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 
-html.jss-active.jss-reduce-effects *,
-html.jss-active.jss-reduce-effects *::before,
-html.jss-active.jss-reduce-effects *::after {
-  transition-duration: 0.01ms !important;
-  animation-duration: 0.01ms !important;
-  animation-delay: 0ms !important;
+/* Direct text suppression on status/readonly cells where an injected chip/box renders the value */
+html.jss-active td[data-jss-status-direct="1"] {
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="cal"],
+html.jss-active tr[data-jss-day-card="1"] > td[data-jss-col="price"] {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--jss-ink) !important;
+  line-height: 1.3 !important;
+}
+
+html.jss-active:not(.jss-page-login) label:not([data-jss-choice-row="1"]):not(#jss-select-all-row):not(.jss-visually-hidden-control) {
+  display: block !important;
+  margin: 10px 0 6px 0 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--jss-ink) !important;
 }
