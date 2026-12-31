@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.1.2)
+   Jahrom University Self-Service Mobile Skin (v0.2.1 — Liquid Glass)
    Scoped strictly under html.jss-active for instant, reversible toggle-off.
-   No external fonts, no CDN, no network requests.
-   Inspired by Open Props token structure, Modern CSS Reset (scoped),
-   Pico semantic form styling, and Bootstrap responsive card patterns.
+   Zero external fonts, zero CDN, zero network requests.
+   Original CSS inspired by ZedSecure Liquid Glass design language,
+   Open Props token organization, Modern CSS Reset (scoped), Pico forms,
+   and Bootstrap responsive card patterns.
    ========================================================================== */
 
 /* Re-enable pill shown only when skin is toggled OFF */
@@ -15,14 +16,14 @@
   min-height: 44px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(45, 212, 191, 0.45);
-  background: #0f1720;
-  color: #f3f6f9;
+  border: 1px solid rgba(55, 224, 216, 0.45);
+  background: #0c1018;
+  color: #f4f7fb;
   font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 28px rgba(0, 0, 0, 0.5);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -34,40 +35,63 @@
 }
 
 /* ==========================================================================
-   Design Tokens (scoped to html.jss-active)
+   Design Tokens — ZedSecure Liquid Glass translated to Web CSS
    ========================================================================== */
 html.jss-active {
-  --jss-bg: #0b0f14;
-  --jss-bg-elevated: #111822;
-  --jss-surface: rgba(255, 255, 255, 0.06);
-  --jss-surface-strong: rgba(255, 255, 255, 0.10);
-  --jss-surface-disabled: rgba(255, 255, 255, 0.03);
-  --jss-border: rgba(255, 255, 255, 0.10);
-  --jss-border-strong: rgba(255, 255, 255, 0.18);
-  --jss-text: #f3f6f9;
-  --jss-muted: #a7b3c0;
+  --jss-bg: #05070b;
+  --jss-bg-solid: #0c1017;
+  --jss-bg-elevated: #11151f;
+  --jss-glass: rgba(255, 255, 255, 0.055);
+  --jss-glass-strong: rgba(255, 255, 255, 0.085);
+  --jss-glass-input: rgba(255, 255, 255, 0.045);
+  --jss-glass-disabled: rgba(255, 255, 255, 0.028);
+  --jss-chrome-solid: #11151e;
+  --jss-chrome-glass: rgba(16, 20, 29, 0.78);
+  --jss-border: rgba(255, 255, 255, 0.09);
+  --jss-border-strong: rgba(255, 255, 255, 0.15);
+  --jss-specular: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --jss-shadow-card: 0 16px 36px rgba(0, 0, 0, 0.44);
+  --jss-shadow-float: 0 18px 40px rgba(0, 0, 0, 0.58);
+
+  --jss-text: #f4f7fb;
+  --jss-muted: rgba(235, 235, 245, 0.68);
+  --jss-muted-2: rgba(235, 235, 245, 0.46);
+
   --jss-accent: #2dd4bf;
-  --jss-accent-soft: rgba(45, 212, 191, 0.16);
-  --jss-accent-ink: #042f2e;
-  --jss-danger: #fb7185;
-  --jss-danger-soft: rgba(251, 113, 133, 0.16);
-  --jss-radius-sm: 12px;
-  --jss-radius-md: 16px;
-  --jss-radius-lg: 20px;
+  --jss-accent-2: #00d2e0;
+  --jss-accent-grad: linear-gradient(135deg, #2dd4bf 0%, #00c8b3 100%);
+  --jss-accent-soft: rgba(45, 212, 191, 0.15);
+  --jss-accent-ink: #032220;
+
+  --jss-violet: #7a5cff;
+  --jss-violet-soft: rgba(122, 92, 255, 0.14);
+
+  --jss-danger: #ff5c6c;
+  --jss-danger-soft: rgba(255, 66, 69, 0.15);
+  --jss-danger-border: rgba(255, 92, 108, 0.40);
+
+  --jss-radius-sm: 14px;
+  --jss-radius-control: 18px;
+  --jss-radius-card: 24px;
   --jss-radius-pill: 999px;
+
   --jss-space-1: 4px;
   --jss-space-2: 8px;
   --jss-space-3: 12px;
   --jss-space-4: 16px;
+  --jss-space-5: 20px;
   --jss-space-6: 24px;
+
   --jss-tap: 48px;
   --jss-font: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-  --jss-topbar-h: 60px;
-  --jss-bottomnav-h: 68px;
+  --jss-topbar-h: 62px;
+  --jss-bottomnav-h: 82px;
   --jss-sticky-save-h: 0px;
   --jss-safe-bottom: env(safe-area-inset-bottom, 0px);
   --jss-safe-top: env(safe-area-inset-top, 0px);
-  --jss-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --jss-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --jss-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   color-scheme: dark;
   direction: rtl;
@@ -77,7 +101,7 @@ html.jss-active {
 }
 
 html.jss-active.jss-has-sticky-save {
-  --jss-sticky-save-h: 72px;
+  --jss-sticky-save-h: 74px;
 }
 
 html.jss-active.jss-page-login {
@@ -86,7 +110,7 @@ html.jss-active.jss-page-login {
 }
 
 /* Credit chips add a second row to the fixed top bar; push content down. */
-html.jss-active:has(#jss-credit-strip:not(:empty)) body {
+html.jss-active.jss-has-credits body {
   padding-block-start: calc(var(--jss-topbar-h) + var(--jss-safe-top) + var(--jss-space-3) + 38px) !important;
 }
 
@@ -97,7 +121,20 @@ html.jss-active *::after {
   box-sizing: border-box;
 }
 
+/* Respect originally-hidden elements (Bug B1): never reveal hidden subtrees */
+html.jss-active [data-jss-orig-hidden="1"],
+html.jss-active body form [data-jss-orig-hidden="1"],
+html.jss-active body form input[data-jss-orig-hidden="1"],
+html.jss-active body form table[data-jss-orig-hidden="1"],
+html.jss-active body form tr[data-jss-orig-hidden="1"],
+html.jss-active body form td[data-jss-orig-hidden="1"] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Fixed subtle aurora ambient backdrop (cheap: 2 radial gradients, no blur) */
 html.jss-active body {
+  position: relative;
   margin: 0 !important;
   padding-block-start: calc(var(--jss-topbar-h) + var(--jss-safe-top) + var(--jss-space-3)) !important;
   padding-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + var(--jss-space-6)) !important;
@@ -106,10 +143,7 @@ html.jss-active body {
   max-width: 100vw;
   overflow-x: clip !important;
   background-color: var(--jss-bg) !important;
-  background-image:
-    radial-gradient(circle at 85% 0%, rgba(45, 212, 191, 0.11), transparent 46%),
-    radial-gradient(circle at 10% 25%, rgba(56, 189, 248, 0.06), transparent 42%) !important;
-  background-attachment: scroll !important;
+  background-image: none !important;
   color: var(--jss-text) !important;
   font-family: var(--jss-font) !important;
   font-size: 15px !important;
@@ -117,8 +151,20 @@ html.jss-active body {
   text-align: start;
 }
 
-html.jss-active.jss-reduce-effects body {
-  background-image: none !important;
+html.jss-active body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 48% at 88% 4%, rgba(0, 210, 224, 0.14), transparent 68%),
+    radial-gradient(ellipse 70% 46% at 12% 78%, rgba(122, 92, 255, 0.12), transparent 68%),
+    linear-gradient(180deg, #090d14 0%, #05070b 55%, #030407 100%);
+}
+
+html.jss-active.jss-reduce-effects body::before {
+  background: #05070b;
 }
 
 html.jss-active img,
@@ -173,7 +219,32 @@ html.jss-active .jss-visually-hidden-control {
 }
 
 /* ==========================================================================
-   Shell: Top App Bar
+   Keyframes (transform + opacity ONLY for 60fps on Galaxy A34)
+   ========================================================================== */
+@keyframes jssCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes jssToastUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Shell: Top App Bar (backdrop-filter allowed ONLY here, bottom nav, save bar)
    ========================================================================== */
 html.jss-active #jss-topbar {
   position: fixed;
@@ -181,16 +252,17 @@ html.jss-active #jss-topbar {
   inset-inline: 0;
   z-index: 9000;
   padding-block-start: var(--jss-safe-top);
-  background: rgba(11, 15, 20, 0.86);
+  background: var(--jss-chrome-solid);
   border-block-end: 1px solid var(--jss-border);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
 }
 
-html.jss-active.jss-reduce-effects #jss-topbar {
-  background: #0e141c;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  html.jss-active:not(.jss-reduce-effects) #jss-topbar {
+    background: var(--jss-chrome-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
 }
 
 html.jss-active .jss-topbar-row {
@@ -200,7 +272,7 @@ html.jss-active .jss-topbar-row {
   gap: var(--jss-space-2);
   min-height: var(--jss-topbar-h);
   padding-inline: var(--jss-space-3);
-  max-width: 640px;
+  max-width: 600px;
   margin-inline: auto;
 }
 
@@ -216,6 +288,7 @@ html.jss-active .jss-topbar-title {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--jss-text);
   white-space: nowrap;
   overflow: hidden;
@@ -226,23 +299,24 @@ html.jss-active .jss-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--jss-tap);
-  min-height: var(--jss-tap);
-  padding: 0 var(--jss-space-2);
-  border-radius: var(--jss-radius-sm);
-  border: 1px solid var(--jss-border);
-  background: var(--jss-surface);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--jss-radius-pill);
+  border: 1px solid var(--jss-border-strong);
+  background: var(--jss-glass);
+  box-shadow: var(--jss-specular);
   color: var(--jss-text);
   font-family: var(--jss-font);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 140ms var(--jss-ease), transform 120ms var(--jss-ease);
+  transition: transform 180ms var(--jss-spring), opacity 160ms var(--jss-ease);
 }
 
 html.jss-active .jss-icon-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.95);
 }
 
 html.jss-active .jss-skin-toggle-btn {
@@ -251,16 +325,30 @@ html.jss-active .jss-skin-toggle-btn {
   justify-content: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 14px;
   border-radius: var(--jss-radius-pill);
   border: 1px solid var(--jss-border-strong);
-  background: var(--jss-surface);
+  background: var(--jss-glass);
+  box-shadow: var(--jss-specular);
   color: var(--jss-text);
   font-family: var(--jss-font);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
+  transition: transform 180ms var(--jss-spring);
+}
+
+html.jss-active .jss-skin-toggle-btn:active {
+  transform: scale(0.97);
+}
+
+/* Bug B2 guarantee: never show hamburger/drawer/bottom-nav on login */
+html.jss-active.jss-page-login #jss-menu-btn,
+html.jss-active.jss-page-login #jss-bottomnav,
+html.jss-active.jss-page-login #jss-drawer,
+html.jss-active.jss-page-login #jss-drawer-backdrop {
+  display: none !important;
 }
 
 html.jss-active .jss-credit-strip {
@@ -268,7 +356,7 @@ html.jss-active .jss-credit-strip {
   flex-wrap: wrap;
   gap: 6px;
   padding: 0 var(--jss-space-3) var(--jss-space-2);
-  max-width: 640px;
+  max-width: 600px;
   margin-inline: auto;
 }
 
@@ -284,9 +372,11 @@ html.jss-active .jss-credit-chip {
   border-radius: var(--jss-radius-pill);
   background: var(--jss-accent-soft);
   border: 1px solid rgba(45, 212, 191, 0.28);
+  box-shadow: var(--jss-specular);
   color: var(--jss-text);
   font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -294,32 +384,33 @@ html.jss-active .jss-credit-chip {
 }
 
 /* ==========================================================================
-   Shell: Bottom Navigation
+   Shell: Floating Liquid Glass Bottom Navigation (ZedSecure Pill Dock)
    ========================================================================== */
 html.jss-active #jss-bottomnav {
   position: fixed;
-  inset-block-end: 0;
-  inset-inline: 0;
+  inset-block-end: calc(10px + var(--jss-safe-bottom));
+  inset-inline: var(--jss-space-3);
   z-index: 9000;
-  padding-block-end: var(--jss-safe-bottom);
-  background: rgba(11, 15, 20, 0.90);
-  border-block-start: 1px solid var(--jss-border);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  max-width: 480px;
+  margin-inline: auto;
+  border-radius: var(--jss-radius-pill);
+  background: var(--jss-chrome-solid);
+  border: 1px solid var(--jss-border-strong);
+  box-shadow: var(--jss-specular), var(--jss-shadow-float);
 }
 
-html.jss-active.jss-reduce-effects #jss-bottomnav {
-  background: #0e141c;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+@supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
+  html.jss-active:not(.jss-reduce-effects) #jss-bottomnav {
+    background: var(--jss-chrome-glass);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
 }
 
 html.jss-active .jss-bottomnav-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  max-width: 640px;
-  margin-inline: auto;
-  padding: 6px var(--jss-space-2);
+  padding: 5px;
   gap: 4px;
 }
 
@@ -331,7 +422,7 @@ html.jss-active .jss-nav-item {
   gap: 2px;
   min-height: 54px;
   padding: 6px 4px;
-  border-radius: var(--jss-radius-sm);
+  border-radius: var(--jss-radius-pill);
   border: 1px solid transparent;
   background: transparent;
   color: var(--jss-muted);
@@ -340,12 +431,18 @@ html.jss-active .jss-nav-item {
   font-weight: 600;
   cursor: pointer;
   text-align: center;
-  line-height: 1.25;
+  line-height: 1.2;
+  transition: transform 200ms var(--jss-spring), color 180ms var(--jss-ease), background-color 180ms var(--jss-ease);
+}
+
+html.jss-active .jss-nav-item:active {
+  transform: scale(0.95);
 }
 
 html.jss-active .jss-nav-item[data-jss-current="1"] {
-  background: var(--jss-accent-soft);
+  background: rgba(45, 212, 191, 0.16);
   border-color: rgba(45, 212, 191, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: var(--jss-accent);
 }
 
@@ -366,10 +463,10 @@ html.jss-active #jss-drawer-backdrop {
   position: fixed;
   inset: 0;
   z-index: 9200;
-  background: rgba(0, 0, 0, 0.62);
+  background: rgba(0, 0, 0, 0.66);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms var(--jss-ease);
+  transition: opacity 220ms var(--jss-ease);
 }
 
 html.jss-active #jss-drawer-backdrop[data-jss-open="1"] {
@@ -384,11 +481,12 @@ html.jss-active #jss-drawer {
   z-index: 9300;
   width: min(86vw, 340px);
   background: var(--jss-bg-elevated);
-  border-inline-end: 1px solid var(--jss-border);
+  border-inline-end: 1px solid var(--jss-border-strong);
+  box-shadow: var(--jss-shadow-float);
   display: flex;
   flex-direction: column;
   transform: translateX(105%);
-  transition: transform 200ms var(--jss-ease);
+  transition: transform 280ms var(--jss-spring);
   padding-block-start: var(--jss-safe-top);
   padding-block-end: var(--jss-safe-bottom);
 }
@@ -418,7 +516,7 @@ html.jss-active .jss-drawer-body {
   padding: var(--jss-space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--jss-space-3);
+  gap: var(--jss-space-2);
 }
 
 html.jss-active .jss-drawer-group-title {
@@ -431,7 +529,7 @@ html.jss-active .jss-drawer-group-title {
 html.jss-active .jss-drawer-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 html.jss-active .jss-drawer-row {
@@ -443,26 +541,32 @@ html.jss-active .jss-drawer-row {
   padding: 10px 14px;
   border-radius: var(--jss-radius-sm);
   border: 1px solid var(--jss-border);
-  background: var(--jss-surface);
+  background: var(--jss-glass);
+  box-shadow: var(--jss-specular);
   color: var(--jss-text);
   font-family: var(--jss-font);
   font-size: 14px;
   font-weight: 500;
   text-align: start;
   cursor: pointer;
+  transition: transform 180ms var(--jss-spring);
+}
+
+html.jss-active .jss-drawer-row:active {
+  transform: scale(0.98);
 }
 
 html.jss-active .jss-drawer-row[data-jss-current="1"] {
-  border-color: rgba(45, 212, 191, 0.45);
+  border-color: rgba(45, 212, 191, 0.42);
   background: var(--jss-accent-soft);
   color: var(--jss-accent);
   font-weight: 700;
 }
 
 html.jss-active .jss-drawer-row-danger {
-  border-color: rgba(251, 113, 133, 0.35);
+  border-color: var(--jss-danger-border);
   background: var(--jss-danger-soft);
-  color: var(--jss-danger);
+  color: #ffd6d9;
   font-weight: 600;
 }
 
@@ -475,10 +579,10 @@ html.jss-active .jss-drawer-footer {
 }
 
 /* ==========================================================================
-   Main Content Container & Generic Form / Card Layout
+   Main Content Container & Generic Form / Liquid Glass Card Layout
    ========================================================================== */
 html.jss-active form {
-  max-width: 640px;
+  max-width: 600px;
   margin-inline: auto;
   width: 100%;
   display: flex;
@@ -492,9 +596,10 @@ html.jss-active br {
 
 html.jss-active .jss-card,
 html.jss-active fieldset {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.045));
+  background: var(--jss-glass);
   border: 1px solid var(--jss-border) !important;
-  border-radius: var(--jss-radius-lg) !important;
+  border-radius: var(--jss-radius-card) !important;
+  box-shadow: var(--jss-specular), var(--jss-shadow-card);
   padding: var(--jss-space-4) !important;
   margin: 0 !important;
   width: 100%;
@@ -503,7 +608,8 @@ html.jss-active fieldset {
 
 html.jss-active.jss-reduce-effects .jss-card,
 html.jss-active.jss-reduce-effects fieldset {
-  background: #131b26;
+  background: var(--jss-bg-solid);
+  box-shadow: none;
 }
 
 html.jss-active legend {
@@ -518,7 +624,7 @@ html.jss-active label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--jss-muted);
   width: 100%;
@@ -534,37 +640,51 @@ html.jss-active label[data-jss-choice-row="1"] {
   padding: 10px 14px;
   border-radius: var(--jss-radius-sm);
   border: 1px solid var(--jss-border);
-  background: var(--jss-surface);
+  background: var(--jss-glass);
+  box-shadow: var(--jss-specular);
   color: var(--jss-text);
   font-weight: 500;
   cursor: pointer;
 }
 
-html.jss-active input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]),
-html.jss-active select,
-html.jss-active textarea {
+/* Dark Glass Inputs (52px+, 16px font to prevent mobile zoom) */
+html.jss-active input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]):not([data-jss-orig-hidden="1"]),
+html.jss-active select:not([data-jss-orig-hidden="1"]),
+html.jss-active textarea:not([data-jss-orig-hidden="1"]) {
   width: 100% !important;
   max-width: 100% !important;
-  min-height: var(--jss-tap) !important;
-  padding: 10px 14px !important;
-  border-radius: var(--jss-radius-sm) !important;
+  min-height: 52px !important;
+  padding: 12px 16px !important;
+  border-radius: var(--jss-radius-control) !important;
   border: 1px solid var(--jss-border-strong) !important;
-  background-color: #0f1620 !important;
+  background-color: var(--jss-glass-input) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   color: var(--jss-text) !important;
+  -webkit-text-fill-color: var(--jss-text) !important;
+  caret-color: var(--jss-accent) !important;
   font-family: var(--jss-font) !important;
-  font-size: 15px !important;
+  font-size: 16px !important;
   line-height: 1.4 !important;
   appearance: none;
   -webkit-appearance: none;
 }
 
+html.jss-active input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]):focus,
+html.jss-active select:focus,
+html.jss-active textarea:focus {
+  border-color: var(--jss-accent) !important;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  outline: none !important;
+}
+
 html.jss-active select {
+  background-color: #10151f !important;
   background-image: linear-gradient(45deg, transparent 50%, var(--jss-muted) 50%),
     linear-gradient(135deg, var(--jss-muted) 50%, transparent 50%);
   background-position: 16px 50%, 11px 50%;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
-  padding-inline-end: 34px !important;
+  padding-inline-end: 36px !important;
 }
 
 html.jss-active textarea {
@@ -591,64 +711,71 @@ html.jss-active button:disabled {
   cursor: not-allowed !important;
 }
 
-html.jss-active button:not([data-jss-injected-btn="1"]),
-html.jss-active input[type="submit"],
-html.jss-active input[type="button"] {
+/* Generic Buttons on non-login pages */
+html.jss-active:not(.jss-page-login) button:not([data-jss-injected-btn="1"]):not([data-jss-role]),
+html.jss-active:not(.jss-page-login) input[type="submit"]:not([data-jss-role]),
+html.jss-active:not(.jss-page-login) input[type="button"]:not([data-jss-role]) {
   width: 100%;
-  min-height: var(--jss-tap) !important;
+  min-height: 52px !important;
   padding: 12px 18px !important;
-  border-radius: var(--jss-radius-sm) !important;
-  border: 1px solid rgba(45, 212, 191, 0.35) !important;
-  background: var(--jss-accent) !important;
+  border-radius: var(--jss-radius-control) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: var(--jss-accent-grad) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 22px rgba(0, 200, 179, 0.24) !important;
   color: var(--jss-accent-ink) !important;
   font-family: var(--jss-font) !important;
   font-size: 15px !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   cursor: pointer;
+  transition: transform 180ms var(--jss-spring);
+}
+
+html.jss-active:not(.jss-page-login) button:not([data-jss-injected-btn="1"]):active,
+html.jss-active:not(.jss-page-login) input[type="submit"]:active {
+  transform: scale(0.97);
 }
 
 /* ==========================================================================
-   Login Page (v0.1.2: cleanup from real-device screenshot — legacy yellow
-   background + plate photo, full-width white banner, white-on-white
-   placeholder-only inputs, small captcha)
+   Login Page (v0.2.0 — Liquid Glass + Fixes B1 through B8)
    ========================================================================== */
 html.jss-active.jss-page-login form {
   margin-block-start: var(--jss-space-3);
   max-width: 440px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04)) !important;
-  border: 1px solid var(--jss-border);
-  border-radius: var(--jss-radius-lg);
-  padding: var(--jss-space-4);
+  background: var(--jss-glass) !important;
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-card) !important;
+  box-shadow: var(--jss-specular), var(--jss-shadow-card) !important;
+  padding: var(--jss-space-5) var(--jss-space-4) !important;
   overflow: hidden;
+  animation: jssCardEnter 300ms var(--jss-spring) both;
 }
 
-/* Strip legacy yellow background / plate photo from every login container.
-   Inputs, buttons, links and the captcha image keep their own styling. */
-html.jss-active.jss-page-login body > div:not([data-jss-injected]),
-html.jss-active.jss-page-login body > section:not([data-jss-injected]),
-html.jss-active.jss-page-login body > header:not([data-jss-injected]),
-html.jss-active.jss-page-login body > footer:not([data-jss-injected]),
-html.jss-active.jss-page-login form div:not([data-jss-injected]),
-html.jss-active.jss-page-login form section:not([data-jss-injected]),
-html.jss-active.jss-page-login form table,
-html.jss-active.jss-page-login form tbody,
-html.jss-active.jss-page-login form tr,
-html.jss-active.jss-page-login form td,
-html.jss-active.jss-page-login form th,
-html.jss-active.jss-page-login form span:not([data-jss-injected]),
-html.jss-active.jss-page-login form p {
+/* Strip legacy yellow background / plate photo ONLY on non-hidden containers */
+html.jss-active.jss-page-login body > div:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login body > section:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login body > header:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login body > footer:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form div:not([data-jss-injected]):not([data-jss-orig-hidden="1"]):not([data-jss-login-error="1"]):not([data-jss-role="announcements-list"]),
+html.jss-active.jss-page-login form section:not([data-jss-injected]):not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form table:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form tbody:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form tr:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form td:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form th:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form span:not([data-jss-injected]):not([data-jss-orig-hidden="1"]):not([data-jss-login-error="1"]),
+html.jss-active.jss-page-login form p:not([data-jss-orig-hidden="1"]):not([data-jss-login-error="1"]) {
   background-image: none !important;
   background-color: transparent !important;
   box-shadow: none !important;
   max-width: 100% !important;
 }
 
-/* Legacy layout tables stack as plain blocks. */
-html.jss-active.jss-page-login form table,
-html.jss-active.jss-page-login form tbody,
-html.jss-active.jss-page-login form tr,
-html.jss-active.jss-page-login form td,
-html.jss-active.jss-page-login form th {
+/* Stack legacy login layout tables ONLY when not originally hidden (Bug B1) */
+html.jss-active.jss-page-login form table:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form tbody:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form tr:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form td:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form th:not([data-jss-orig-hidden="1"]) {
   display: block !important;
   width: 100% !important;
   padding: 0 !important;
@@ -656,14 +783,13 @@ html.jss-active.jss-page-login form th {
   float: none !important;
 }
 
-html.jss-active.jss-page-login form > *,
-html.jss-active.jss-page-login form div:not([data-jss-injected]) {
+html.jss-active.jss-page-login form > *:not([data-jss-orig-hidden="1"]),
+html.jss-active.jss-page-login form div:not([data-jss-injected]):not([data-jss-orig-hidden="1"]) {
   float: none !important;
-  width: auto;
   max-width: 100% !important;
 }
 
-/* Decorative/banner images identified by JS (everything except captcha). */
+/* Decorative/banner images hidden cleanly */
 html.jss-active.jss-page-login [data-jss-login-decor="1"] {
   display: none !important;
 }
@@ -673,35 +799,34 @@ html.jss-active.jss-page-login form h2,
 html.jss-active.jss-page-login form h3 {
   color: var(--jss-text) !important;
   text-align: center;
+  margin-block: 0 var(--jss-space-2);
 }
 
-html.jss-active.jss-page-login form label {
-  color: var(--jss-muted) !important;
-}
-
-/* Injected field labels (placeholder-only legacy inputs). */
 html.jss-active.jss-page-login .jss-login-label {
   display: block;
   margin-block: var(--jss-space-2) 6px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--jss-muted);
   text-align: start;
 }
 
-/* Dark, readable inputs — stronger than legacy white-on-white rules. */
-html.jss-active.jss-page-login body form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]) {
+/* Visible login inputs only (never reveal hidden inputs — Bug B1) */
+html.jss-active.jss-page-login body form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]):not([data-jss-orig-hidden="1"]) {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
+  min-width: 0 !important;
   min-height: 52px !important;
   margin-inline: 0 !important;
-  padding: 12px 14px !important;
-  border-radius: var(--jss-radius-sm) !important;
+  margin-block-end: var(--jss-space-2) !important;
+  padding: 12px 16px !important;
+  border-radius: var(--jss-radius-control) !important;
   border: 1px solid var(--jss-border-strong) !important;
-  background: #0f1620 !important;
-  background-color: #0f1620 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
   background-image: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
   color: var(--jss-text) !important;
   -webkit-text-fill-color: var(--jss-text) !important;
   caret-color: var(--jss-accent) !important;
@@ -709,66 +834,52 @@ html.jss-active.jss-page-login body form input:not([type="checkbox"]):not([type=
   font-size: 16px !important;
   line-height: 1.4 !important;
   text-align: start !important;
-  box-shadow: none !important;
   appearance: none;
   -webkit-appearance: none;
 }
 
 html.jss-active.jss-page-login body form input::placeholder {
-  color: #8fa0b3 !important;
-  -webkit-text-fill-color: #8fa0b3 !important;
-  opacity: 1 !important;
-}
-html.jss-active.jss-page-login body form input::-webkit-input-placeholder {
-  color: #8fa0b3 !important;
-  -webkit-text-fill-color: #8fa0b3 !important;
-  opacity: 1 !important;
-}
-html.jss-active.jss-page-login body form input::-moz-placeholder {
-  color: #8fa0b3 !important;
-  opacity: 1 !important;
-}
-html.jss-active.jss-page-login body form input:-ms-input-placeholder {
-  color: #8fa0b3 !important;
+  color: var(--jss-muted-2) !important;
+  -webkit-text-fill-color: var(--jss-muted-2) !important;
   opacity: 1 !important;
 }
 
 html.jss-active.jss-page-login body form input:focus {
   border-color: var(--jss-accent) !important;
-  outline: 2px solid rgba(45, 212, 191, 0.45) !important;
-  outline-offset: 1px !important;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  outline: none !important;
 }
 
 html.jss-active.jss-page-login body form input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #0f1620 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #10151f inset !important;
   -webkit-text-fill-color: var(--jss-text) !important;
   caret-color: var(--jss-accent) !important;
 }
 
-/* Captcha: big, light-backed, centered, directly above its input. */
+/* Bug B6: Captcha image centered <=220px on light backing, full-width input below */
 html.jss-active.jss-page-login [data-jss-captcha-box="1"] {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--jss-space-2);
-  width: 100%;
-  padding: var(--jss-space-2) 0 0;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  align-self: stretch !important;
+  margin-inline: auto !important;
+  margin-block: var(--jss-space-2) var(--jss-space-1) !important;
+  padding: 0 !important;
   background: transparent !important;
-  background-image: none !important;
   border: 0 !important;
-  color: var(--jss-text);
-  text-align: center;
+  text-align: center !important;
 }
 
 html.jss-active.jss-page-login img[data-jss-captcha-img="1"] {
   display: block !important;
-  width: min(220px, 82vw) !important;
-  min-width: min(180px, 82vw) !important;
-  max-width: 100% !important;
+  width: auto !important;
+  max-width: min(220px, 78vw) !important;
+  min-width: 150px !important;
   height: auto !important;
   margin-inline: auto !important;
-  padding: 8px !important;
+  padding: 8px 12px !important;
   border-radius: var(--jss-radius-sm) !important;
   border: 1px solid var(--jss-border-strong) !important;
   background: #ffffff !important;
@@ -778,70 +889,239 @@ html.jss-active.jss-page-login img[data-jss-captcha-img="1"] {
 
 html.jss-active.jss-page-login a:has(> img[data-jss-captcha-img="1"]),
 html.jss-active.jss-page-login button:has(> img[data-jss-captcha-img="1"]) {
-  display: block !important;
-  width: fit-content !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
   max-width: 100% !important;
-  min-height: 48px;
+  min-height: 48px !important;
   margin-inline: auto !important;
   padding: 0 !important;
   border: 0 !important;
   background: transparent !important;
+  box-shadow: none !important;
   cursor: pointer;
 }
 
-html.jss-active.jss-page-login form button:not([data-jss-injected-btn="1"]),
-html.jss-active.jss-page-login form input[type="submit"],
-html.jss-active.jss-page-login form input[type="button"] {
+/* Bug B5: Validation / captcha error banner directly above login button */
+html.jss-active.jss-page-login [data-jss-login-error="1"] {
   display: block !important;
   width: 100% !important;
-  max-width: 100% !important;
-  min-height: 52px !important;
-  margin-inline: 0 !important;
+  margin-block: var(--jss-space-2) !important;
+  padding: 11px 14px !important;
+  border-radius: var(--jss-radius-sm) !important;
+  border: 1px solid var(--jss-danger-border) !important;
+  background: var(--jss-danger-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  color: #ffd6d9 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  line-height: 1.55 !important;
 }
 
-html.jss-active.jss-page-login form a:not(:has(> img[data-jss-captcha-img="1"])) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--jss-tap);
-  width: 100%;
-  border-radius: var(--jss-radius-sm);
-  border: 1px solid var(--jss-border);
-  background: var(--jss-surface) !important;
-  background-image: none !important;
-  color: var(--jss-text);
-  font-weight: 600;
+/* Bug B4: Button hierarchy on Login — ONLY one teal primary («ورود») */
+html.jss-active.jss-page-login [data-jss-role="primary-btn"] {
+  display: block !important;
+  width: 100% !important;
+  min-height: 54px !important;
+  margin-block: var(--jss-space-2) !important;
+  padding: 13px 20px !important;
+  border-radius: var(--jss-radius-control) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: var(--jss-accent-grad) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(0, 200, 179, 0.26) !important;
+  color: var(--jss-accent-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  transition: transform 180ms var(--jss-spring);
+}
+
+html.jss-active.jss-page-login [data-jss-role="primary-btn"]:active {
+  transform: scale(0.97);
+}
+
+html.jss-active.jss-page-login [data-jss-role="secondary-btn"] {
+  display: block !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin-block: 6px !important;
+  padding: 10px 16px !important;
+  border-radius: var(--jss-radius-control) !important;
+  border: 1px solid var(--jss-border-strong) !important;
+  background: var(--jss-glass) !important;
+  box-shadow: var(--jss-specular) !important;
+  color: var(--jss-text) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: transform 180ms var(--jss-spring);
+}
+
+html.jss-active.jss-page-login [data-jss-role="secondary-btn"]:active {
+  transform: scale(0.97);
+}
+
+html.jss-active.jss-page-login [data-jss-role="recovery-link"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  margin-block: 4px !important;
+  padding: 6px 12px !important;
+  border: 0 !important;
+  border-radius: var(--jss-radius-sm) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--jss-accent) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+}
+
+/* Bug B3: Quiet announcements list & compact muted footer (never giant buttons!) */
+html.jss-active.jss-page-login [data-jss-role="announcements-heading"] {
+  display: block !important;
+  width: 100% !important;
+  min-height: auto !important;
+  margin-block: var(--jss-space-4) var(--jss-space-2) !important;
+  padding: var(--jss-space-3) 2px 4px !important;
+  border: 0 !important;
+  border-block-start: 1px solid var(--jss-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--jss-muted) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-align: start !important;
+  cursor: default;
+}
+
+html.jss-active.jss-page-login [data-jss-role="announcements-list"] {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  width: 100% !important;
+}
+
+html.jss-active.jss-page-login [data-jss-role="announcements-list"] li {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.jss-active.jss-page-login [data-jss-role="announcement-item"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 8px 12px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  box-shadow: none !important;
+  color: var(--jss-muted) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-align: start !important;
+  line-height: 1.45 !important;
+}
+
+html.jss-active.jss-page-login [data-jss-role="footer"],
+html.jss-active.jss-page-login [data-jss-role="footer"] * {
+  color: var(--jss-muted-2) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.6 !important;
+  text-align: center !important;
+}
+
+html.jss-active.jss-page-login [data-jss-role="footer"] {
+  margin-block-start: var(--jss-space-4) !important;
+  padding-block-start: var(--jss-space-3) !important;
+  border-block-start: 1px solid var(--jss-border) !important;
+}
+
+html.jss-active.jss-page-login [data-jss-role="footer-link"] {
+  display: inline !important;
+  width: auto !important;
+  min-height: auto !important;
+  padding: 0 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--jss-muted) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
 }
 
 /* ==========================================================================
-   Weekly Reservation: Meal Segmented Control, Week Switcher, Day Cards, Save Bar
+   Weekly Reservation: Sliding RTL Meal Control, Week Bar, Day Cards, Save Bar
    ========================================================================== */
 html.jss-active #jss-meal-seg {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 6px;
-  border-radius: var(--jss-radius-md);
-  background: var(--jss-surface);
+  padding: 5px;
+  border-radius: var(--jss-radius-pill);
+  background: var(--jss-glass);
   border: 1px solid var(--jss-border);
+  box-shadow: var(--jss-specular);
   direction: rtl;
+  isolation: isolate;
+}
+
+html.jss-active .jss-meal-indicator {
+  position: absolute;
+  inset-block: 5px;
+  inset-inline-start: 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: var(--jss-radius-pill);
+  background: var(--jss-accent-grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 16px rgba(0, 200, 179, 0.25);
+  z-index: 0;
+  pointer-events: none;
+  transform: translateX(0%);
+  transition: transform 280ms var(--jss-spring);
+}
+
+html.jss-active #jss-meal-seg[data-jss-active-idx="1"] .jss-meal-indicator {
+  transform: translateX(-100%);
+}
+
+html.jss-active #jss-meal-seg[data-jss-active-idx="2"] .jss-meal-indicator {
+  transform: translateX(-200%);
 }
 
 html.jss-active .jss-meal-btn {
+  position: relative;
+  z-index: 1;
   min-height: var(--jss-tap);
-  border-radius: var(--jss-radius-sm);
-  border: 1px solid transparent;
+  border-radius: var(--jss-radius-pill);
+  border: 0;
   background: transparent;
   color: var(--jss-muted);
   font-family: var(--jss-font);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 140ms var(--jss-ease), color 140ms var(--jss-ease);
+  transition: color 180ms var(--jss-ease), transform 180ms var(--jss-spring);
+}
+
+html.jss-active .jss-meal-btn:active {
+  transform: scale(0.96);
 }
 
 html.jss-active .jss-meal-btn[aria-pressed="true"] {
-  background: var(--jss-accent);
   color: var(--jss-accent-ink);
 }
 
@@ -851,9 +1131,10 @@ html.jss-active #jss-week-bar {
   justify-content: space-between;
   gap: var(--jss-space-2);
   padding: 6px;
-  border-radius: var(--jss-radius-md);
-  background: var(--jss-surface);
+  border-radius: var(--jss-radius-pill);
+  background: var(--jss-glass);
   border: 1px solid var(--jss-border);
+  box-shadow: var(--jss-specular);
 }
 
 html.jss-active .jss-week-label {
@@ -861,6 +1142,7 @@ html.jss-active .jss-week-label {
   text-align: center;
   font-size: 14px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--jss-text);
   min-width: 0;
   overflow: hidden;
@@ -871,45 +1153,68 @@ html.jss-active .jss-week-label {
 html.jss-active .jss-week-btn {
   min-width: var(--jss-tap);
   min-height: var(--jss-tap);
-  padding: 0 12px;
-  border-radius: var(--jss-radius-sm);
+  padding: 0 14px;
+  border-radius: var(--jss-radius-pill);
   border: 1px solid var(--jss-border);
-  background: var(--jss-surface-strong);
+  background: var(--jss-glass-strong);
+  box-shadow: var(--jss-specular);
   color: var(--jss-text);
   font-family: var(--jss-font);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
+  transition: transform 180ms var(--jss-spring);
 }
 
-/* Sticky Save Bar above bottom nav */
+html.jss-active .jss-week-btn:active {
+  transform: scale(0.96);
+}
+
+/* Sticky Glass Save Bar above floating bottom nav */
 html.jss-active #jss-sticky-save {
   position: fixed;
-  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom));
-  inset-inline: 0;
+  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom) + 4px);
+  inset-inline: var(--jss-space-3);
   z-index: 8900;
-  padding: var(--jss-space-2) var(--jss-space-3);
-  background: rgba(11, 15, 20, 0.92);
-  border-block-start: 1px solid var(--jss-border);
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: var(--jss-radius-pill);
+  background: var(--jss-chrome-solid);
+  border: 1px solid var(--jss-border-strong);
+  box-shadow: var(--jss-specular), var(--jss-shadow-float);
+}
+
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  html.jss-active:not(.jss-reduce-effects) #jss-sticky-save {
+    background: var(--jss-chrome-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
 }
 
 html.jss-active .jss-sticky-save-inner {
-  max-width: 640px;
-  margin-inline: auto;
+  width: 100%;
 }
 
 html.jss-active #jss-sticky-save-btn {
   width: 100%;
   min-height: 50px;
-  border-radius: var(--jss-radius-md);
+  border-radius: var(--jss-radius-pill);
   border: 0;
-  background: var(--jss-accent);
+  background: var(--jss-accent-grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
   color: var(--jss-accent-ink);
   font-family: var(--jss-font);
   font-size: 15px;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 180ms var(--jss-spring);
+}
+
+html.jss-active #jss-sticky-save-btn:active {
+  transform: scale(0.97);
 }
 
 html.jss-active #jss-sticky-save-btn:disabled {
@@ -918,7 +1223,7 @@ html.jss-active #jss-sticky-save-btn:disabled {
 }
 
 /* ==========================================================================
-   Tables -> Responsive Cards (zero DOM node cloning!)
+   Tables -> Liquid Glass Day/Row Cards (zero DOM cloning, no backdrop-filter)
    ========================================================================== */
 html.jss-active table[data-jss-cardified="1"] {
   display: block !important;
@@ -932,22 +1237,23 @@ html.jss-active table[data-jss-cardified="1"] thead {
   display: none !important;
 }
 
-/* Keep header controls (e.g. select-all checkbox) reachable. */
 html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead {
   display: block !important;
   margin-block-end: var(--jss-space-2);
 }
+
 html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead > tr {
   display: flex !important;
   align-items: center;
   gap: var(--jss-space-2);
   padding: 8px var(--jss-space-4);
-  border-radius: var(--jss-radius-md);
+  border-radius: var(--jss-radius-sm);
   border: 1px dashed var(--jss-border-strong);
-  background: var(--jss-surface);
+  background: var(--jss-glass);
   color: var(--jss-muted);
   font-size: 12px;
 }
+
 html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead th {
   border: 0 !important;
   background: transparent !important;
@@ -967,26 +1273,41 @@ html.jss-active table[data-jss-cardified="1"] tbody > tr {
   flex-direction: column !important;
   gap: var(--jss-space-2) !important;
   padding: var(--jss-space-4) !important;
-  border-radius: var(--jss-radius-lg) !important;
+  border-radius: var(--jss-radius-card) !important;
   border: 1px solid var(--jss-border) !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.04)) !important;
+  background: var(--jss-glass) !important;
+  box-shadow: var(--jss-specular), var(--jss-shadow-card) !important;
   width: 100% !important;
   max-width: 100% !important;
+  transition: transform 180ms var(--jss-spring), border-color 180ms var(--jss-ease);
 }
 
+/* Capped card stagger entrance (first 8 cards only, once per render) */
+html.jss-active:not(.jss-reduce-effects) table[data-jss-cardified="1"] tbody > tr[data-jss-stagger="1"] {
+  animation: jssCardEnter 280ms var(--jss-spring) both;
+}
+html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(2) { animation-delay: 30ms; }
+html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(3) { animation-delay: 60ms; }
+html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(4) { animation-delay: 90ms; }
+html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(5) { animation-delay: 120ms; }
+html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(6) { animation-delay: 150ms; }
+html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(7) { animation-delay: 180ms; }
+html.jss-active table[data-jss-cardified="1"] tbody > tr:nth-child(8) { animation-delay: 210ms; }
+
 html.jss-active.jss-reduce-effects table[data-jss-cardified="1"] tbody > tr {
-  background: #131b26 !important;
+  background: var(--jss-bg-solid) !important;
+  box-shadow: none !important;
 }
 
 html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-disabled="1"] {
-  background: var(--jss-surface-disabled) !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
-  opacity: 0.65;
+  background: var(--jss-glass-disabled) !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  opacity: 0.62;
 }
 
 html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-checked="1"] {
-  border-color: rgba(45, 212, 191, 0.55) !important;
-  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+  border-color: rgba(45, 212, 191, 0.52) !important;
+  background: rgba(45, 212, 191, 0.07) !important;
 }
 
 html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-day-card="1"]:not([data-jss-disabled="1"]) {
@@ -998,13 +1319,14 @@ html.jss-active table[data-jss-cardified="1"] tbody > tr > td {
   align-items: center !important;
   justify-content: space-between !important;
   gap: var(--jss-space-3) !important;
-  padding: 4px 0 !important;
+  padding: 5px 0 !important;
   border: 0 !important;
-  border-block-end: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.055) !important;
   width: 100% !important;
   min-width: 0 !important;
   color: var(--jss-text) !important;
   background: transparent !important;
+  font-variant-numeric: tabular-nums;
 }
 
 html.jss-active table[data-jss-cardified="1"] tbody > tr > td:last-child {
@@ -1013,7 +1335,7 @@ html.jss-active table[data-jss-cardified="1"] tbody > tr > td:last-child {
 
 html.jss-active table[data-jss-cardified="1"] tbody > tr > td[data-jss-label]::before {
   content: attr(data-jss-label);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--jss-muted);
   flex-shrink: 0;
@@ -1039,9 +1361,9 @@ html.jss-active [data-jss-empty-state="1"] {
   visibility: visible !important;
   opacity: 1 !important;
   padding: var(--jss-space-4) !important;
-  border-radius: var(--jss-radius-md) !important;
+  border-radius: var(--jss-radius-card) !important;
   border: 1px dashed var(--jss-border-strong) !important;
-  background: var(--jss-surface) !important;
+  background: var(--jss-glass) !important;
   color: var(--jss-muted) !important;
   text-align: center !important;
   font-size: 14px !important;
@@ -1049,29 +1371,30 @@ html.jss-active [data-jss-empty-state="1"] {
 }
 
 /* ==========================================================================
-   Toasts (lifted cleanly above bottom nav & sticky save bar)
+   Toasts (lifted cleanly above floating bottom nav & sticky save bar)
    ========================================================================== */
 html.jss-active [data-jss-toast="1"] {
   position: fixed !important;
-  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + 12px) !important;
+  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + 14px) !important;
   inset-inline: var(--jss-space-3) !important;
-  max-width: 616px !important;
+  max-width: 480px !important;
   margin-inline: auto !important;
   z-index: 9500 !important;
   padding: 12px 16px !important;
-  border-radius: var(--jss-radius-md) !important;
-  background: #13222d !important;
-  border: 1px solid rgba(45, 212, 191, 0.45) !important;
+  border-radius: var(--jss-radius-control) !important;
+  background: #101b24 !important;
+  border: 1px solid rgba(45, 212, 191, 0.42) !important;
+  box-shadow: var(--jss-specular), var(--jss-shadow-float) !important;
   color: var(--jss-text) !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
   min-height: 44px;
+  animation: jssToastUp 240ms var(--jss-spring) both;
 }
 
 html.jss-active [data-jss-toast="1"][data-jss-toast-type="error"] {
-  background: #2b131b !important;
-  border-color: rgba(251, 113, 133, 0.55) !important;
+  background: #271118 !important;
+  border-color: var(--jss-danger-border) !important;
   color: #ffe4e6 !important;
 }
 
@@ -1084,6 +1407,7 @@ html.jss-active [data-jss-toast="1"][data-jss-toast-type="error"] {
   html.jss-active *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
@@ -1093,4 +1417,5 @@ html.jss-active.jss-reduce-effects *::before,
 html.jss-active.jss-reduce-effects *::after {
   transition-duration: 0.01ms !important;
   animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
 }

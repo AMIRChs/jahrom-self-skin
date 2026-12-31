@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.1 — 2026-12-31 (review fixes)
+
+- Centered captcha image on login; shortened bottom-nav labels (سبد / اعتبار) to avoid cramped wrapping.
+
+## 0.2.0 — 2026-12-31 (real-device login fixes + Liquid Glass redesign)
+
+### Fixed (from Galaxy A34 / Firefox Android real-site test)
+- **B1 — Hidden duplicate credential inputs:** Snapshot originally-hidden elements (`display: none`, `visibility: hidden`, or `hidden`) with `data-jss-orig-hidden="1"` *before* enabling `html.jss-active`, skip them in login input discovery/styling, and keep them hidden so hidden alternate username/password pairs are never revealed.
+- **B2 — Hamburger button on login:** Explicitly remove `#jss-menu-btn` on login pages in addition to CSS hiding `#jss-menu-btn`, `#jss-bottomnav`, `#jss-drawer`, and `#jss-drawer-backdrop` under `html.jss-page-login`.
+- **B3 — Announcements & vendor footer:** Semantically classify «اطلاعیه ها» (`data-jss-role="announcements-heading"`), announcement lists/items (`announcements-list`, `announcement-item` with `list-style: none`), and footer «شرکت پدیده عصر فناوری» / «Powered by» (`footer`, `footer-link`) so they render as a quiet, compact list and muted footer instead of giant buttons.
+- **B4 — Login button hierarchy:** Classify buttons by role so only «ورود» is a bright teal primary CTA (`primary-btn`); «ورود سمت سرور» and «ورود از پنجره خدمات هوشمند دانشگاهی» render as glass outline secondary buttons (`secondary-btn`); «بازیابی گذرواژه» renders as a quiet text link (`recovery-link`).
+- **B5 — Error message placement:** Locate validation/captcha error text (e.g. «کد امنیتی صحیح نمی باشد»), style it as a compact red-tinted glass banner (`data-jss-login-error="1"`), and move the original DOM node directly above the primary login button (restoring its exact original position on toggle-off).
+- **B6 — Captcha alignment & sizing:** Center the captcha image (`max-width: min(220px, 78vw)` on a clean white backing) directly above the full-width (`100%`, `52px+`) captcha input while keeping click-to-refresh intact.
+- **B7 — Duplicate label + placeholder:** Save and clear `placeholder` whenever a visible label repeats the same text (`data-jss-saved-placeholder`), restoring it cleanly on toggle-off.
+
+### Changed (B8 — Liquid Glass theme redesign)
+- **ZedSecure Liquid Glass design language (original web CSS/JS):** Obsidian `#05070b` backdrop with subtle fixed teal and violet ambient aurora gradients (`body::before`), translucent glass cards (`rgba(255, 255, 255, 0.055)` with `1px` hairline border, subtle top specular highlight, and `24px` radius), floating pill bottom navigation dock, spring easing (`cubic-bezier(0.34, 1.4, 0.64, 1)`), subtle press scale (`0.97`), sliding RTL indicator on the meal segmented control (`.jss-meal-indicator`), and capped entrance stagger on the first 8 cards.
+- **Performance & accessibility:** `backdrop-filter` is used strictly on the 3 fixed chrome surfaces (top app bar, floating bottom nav, sticky save bar) with `@supports` solid fallbacks and never on scrolling cards; animations touch only `transform` and `opacity` and disable under `prefers-reduced-motion` or the drawer's «کاهش افکت‌ها» toggle.
+- **Install page & fixtures:** Restyled `index.html` to match the Liquid Glass theme (`نسخه ۰.۲.۰`), expanded `tests/login.html` to reproduce B1–B7 with fake data, and updated `tests/TEST-REPORT.md`.
+
 ## 0.1.2 — 2026-12-31 (login cleanup from real-device test)
 
 - Login page, based on Amir's Galaxy A34 screenshot of the live site: hide the legacy white Cullinan/Jahrom banner and other decorative images (everything except the captcha), strip the legacy yellow background and plate photo from login containers, and keep a clean dark card under the existing top bar.

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.1.2)
+   Jahrom University Self-Service Mobile Skin (v0.2.1 — Liquid Glass)
    Pure client-side, zero-network, WebForms-safe, idempotent & reversible.
    Never reads password, captcha, or Plain-named fields.
    Never logs, stores, or transmits personal data, balances, or IDs.
@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.1.2";
+  var VERSION = "0.2.1";
   var STORAGE_ENABLED = "jss_v01_enabled";
   var STORAGE_REDUCE = "jss_v01_reduce_effects";
 
@@ -16,6 +16,7 @@
   var debounceTimer = null;
   var savedViewportContent = null;
   var keydownBound = false;
+  var movedNodes = []; // [{ node, parent, next }] for exact reverse restore on toggle-off
 
   // --------------------------------------------------------------------------
   // Safe localStorage helpers (settings booleans ONLY; zero personal data)
@@ -66,6 +67,74 @@
     if (!node || node.nodeType !== 1) return false;
     if (node.getAttribute && node.getAttribute("data-jss-injected") === "1") return true;
     return !!(node.closest && node.closest('[data-jss-injected="1"]'));
+  }
+
+  function isOrigHidden(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (node.getAttribute && node.getAttribute("data-jss-orig-hidden") === "1") return true;
+    return !!(node.closest && node.closest('[data-jss-orig-hidden="1"]'));
+  }
+
+  // Snapshot originally-hidden elements BEFORE html.jss-active is added (Bug B1)
+  function snapshotOrigHidden() {
+    if (!document.body) return;
+    var alreadyActive = document.documentElement.classList.contains("jss-active");
+    var all = document.body.querySelectorAll("*");
+    var i, el, tag, type, hiddenByAttr, hiddenByInline, hiddenByComputed;
+
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      if (isInjected(el)) continue;
+      if (el.getAttribute("data-jss-orig-hidden") === "1") continue;
+      tag = (el.tagName || "").toUpperCase();
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "META" || tag === "NOSCRIPT") continue;
+      if (tag === "INPUT") {
+        type = (el.type || "").toLowerCase();
+        if (type === "hidden") continue;
+      }
+
+      hiddenByAttr = !!el.hidden || el.getAttribute("hidden") !== null;
+      hiddenByInline = !!(el.style && (el.style.display === "none" || el.style.visibility === "hidden"));
+      hiddenByComputed = false;
+
+      if (!alreadyActive && !hiddenByAttr && !hiddenByInline && typeof root.getComputedStyle === "function") {
+        try {
+          var cs = root.getComputedStyle(el);
+          if (cs && (cs.display === "none" || cs.visibility === "hidden")) {
+            hiddenByComputed = true;
+          }
+        } catch (_e) {
+          // Ignore computedStyle errors in minimal DOMs
+        }
+      }
+
+      if (hiddenByAttr || hiddenByInline || hiddenByComputed) {
+        el.setAttribute("data-jss-orig-hidden", "1");
+      }
+    }
+  }
+
+  function moveNodeSafely(node, targetParent, beforeNode) {
+    if (!node || !targetParent || node === beforeNode || node.contains(targetParent)) return false;
+    if (beforeNode && node.parentElement === targetParent && node.nextElementSibling === beforeNode) {
+      return false;
+    }
+    var alreadyRecorded = false;
+    for (var i = 0; i < movedNodes.length; i++) {
+      if (movedNodes[i].node === node) {
+        alreadyRecorded = true;
+        break;
+      }
+    }
+    if (!alreadyRecorded && node.parentElement) {
+      movedNodes.push({
+        node: node,
+        parent: node.parentElement,
+        next: node.nextSibling
+      });
+    }
+    targetParent.insertBefore(node, beforeNode || null);
+    return true;
   }
 
   function createEl(tag, attrs, text) {
@@ -170,7 +239,7 @@
     if (findMealControl()) return true;
     var tables = document.querySelectorAll("table");
     for (var i = 0; i < tables.length; i++) {
-      if (isInjected(tables[i])) continue;
+      if (isInjected(tables[i]) || isOrigHidden(tables[i])) continue;
       var tText = normText(tables[i]);
       if (tText.indexOf("شنبه") !== -1 && tText.indexOf("سلف") !== -1) {
         return true;
@@ -181,7 +250,7 @@
 
   function detectPageTitle(pageType) {
     var heading = document.querySelector("h1:not([data-jss-injected]), h2:not([data-jss-injected])");
-    if (heading && !isInjected(heading)) {
+    if (heading && !isInjected(heading) && !isOrigHidden(heading)) {
       var hText = normText(heading);
       if (hText && hText.length <= 60) return hText;
     }
@@ -216,7 +285,7 @@
     );
     var out = [];
     for (var i = 0; i < candidates.length; i++) {
-      if (!isInjected(candidates[i])) out.push(candidates[i]);
+      if (!isInjected(candidates[i]) && !isOrigHidden(candidates[i])) out.push(candidates[i]);
     }
     return out;
   }
@@ -229,7 +298,7 @@
       var anchors = containers[i].querySelectorAll("a");
       for (var j = 0; j < anchors.length; j++) {
         var a = anchors[j];
-        if (isInjected(a)) continue;
+        if (isInjected(a) || isOrigHidden(a)) continue;
         var label = normText(a);
         if (!label || label === "خروج") continue;
         if (seen.indexOf(a) === -1) {
@@ -245,7 +314,7 @@
       var all = document.querySelectorAll("a[href]");
       for (var k = 0; k < all.length; k++) {
         var cand = all[k];
-        if (isInjected(cand)) continue;
+        if (isInjected(cand) || isOrigHidden(cand)) continue;
         var lbl = normText(cand);
         if (!lbl || lbl === "خروج") continue;
         if (known.test(cand.getAttribute("href") || "") && seen.indexOf(cand) === -1) {
@@ -261,7 +330,7 @@
     var all = document.querySelectorAll("a, button, input[type='submit'], input[type='button']");
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
-      if (isInjected(el)) continue;
+      if (isInjected(el) || isOrigHidden(el)) continue;
       var href = (el.getAttribute("href") || "").toLowerCase();
       var onclick = (el.getAttribute("onclick") || "").toLowerCase();
       var label = getButtonLabel(el);
@@ -274,8 +343,7 @@
 
   function findCreditTexts() {
     // Display-only: amounts already visible in the sidebar/header DOM.
-    // Digit-anchored match so the chip can never swallow following labels
-    // (name / ID / next credit) the way a greedy text match would.
+    // Digit-anchored match so the chip can never swallow following labels.
     var results = [];
     var sources = document.querySelectorAll(
       'header:not([data-jss-injected]), aside:not([data-jss-injected]), [class*="sidebar" i]:not([data-jss-injected]), [id*="sidebar" i]:not([data-jss-injected]), [class*="credit" i]:not([data-jss-injected])'
@@ -287,11 +355,22 @@
     var labels = ["اعتبار سلف", "اعتبار رستوران"];
     for (var p = 0; p < patterns.length; p++) {
       for (var i = 0; i < sources.length; i++) {
-        if (isInjected(sources[i])) continue;
+        if (isInjected(sources[i]) || isOrigHidden(sources[i])) continue;
         var m = normText(sources[i]).match(patterns[p]);
         if (m) {
           var chip = labels[p] + ": " + m[1].replace(/\s+/g, " ").trim() + (m[2] ? " " + m[2] : "");
           if (results.indexOf(chip) === -1) results.push(chip);
+          break;
+        }
+      }
+    }
+    if (results.length === 0) {
+      var genericPat = /اعتبار\s*[:：]\s*([0-9۰-۹][0-9۰-۹,٬\.\s]*?)\s*(ریال|تومان)?(?=\s|$)/;
+      for (var g = 0; g < sources.length; g++) {
+        if (isInjected(sources[g]) || isOrigHidden(sources[g])) continue;
+        var gm = normText(sources[g]).match(genericPat);
+        if (gm) {
+          results.push("اعتبار: " + gm[1].replace(/\s+/g, " ").trim() + (gm[2] ? " " + gm[2] : ""));
           break;
         }
       }
@@ -321,9 +400,6 @@
   function triggerOriginalLink(el) {
     if (!el) return;
     try {
-      // WebForms postback links (e.g. logout) use javascript:__doPostBack.
-      // Call the site's own __doPostBack with the exact parsed target/arg;
-      // this also works when the original control is in hidden chrome.
       var href = el.getAttribute && (el.getAttribute("href") || "");
       var m = href.match(/^javascript:\s*__doPostBack\(\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/);
       if (m && typeof root.__doPostBack === "function") {
@@ -349,9 +425,6 @@
     for (var j = 0; j < navs.length; j++) {
       navs[j].setAttribute("data-jss-hidden-chrome", "1");
     }
-    // Live sidebar is likely a plain <div> (exact classes unknown). Hide a
-    // sidebar-like container only when it clearly is chrome: it holds >=3
-    // live menu links and no table and no form input other than logout.
     var containers = findMenuContainers();
     for (var c = 0; c < containers.length; c++) {
       var el = containers[c];
@@ -388,23 +461,7 @@
       existing = createEl("header", { id: "jss-topbar", role: "banner" });
 
       var row = createEl("div", { class: "jss-topbar-row" });
-      var start = createEl("div", { class: "jss-topbar-start" });
-
-      if (pageType !== "login") {
-        var menuBtn = createEl("button", {
-          id: "jss-menu-btn",
-          type: "button",
-          class: "jss-icon-btn",
-          "data-jss-injected-btn": "1",
-          "aria-label": "باز کردن منو",
-          "aria-controls": "jss-drawer",
-          "aria-expanded": "false"
-        }, "☰");
-        menuBtn.addEventListener("click", function () {
-          openDrawer();
-        });
-        start.appendChild(menuBtn);
-      }
+      var start = createEl("div", { id: "jss-topbar-start", class: "jss-topbar-start" });
 
       var titleEl = createEl("h1", { id: "jss-topbar-title", class: "jss-topbar-title" }, titleText);
       start.appendChild(titleEl);
@@ -429,9 +486,38 @@
       document.body.insertBefore(existing, document.body.firstChild);
     }
 
+    // Bug B2: strictly no hamburger button on login; ensure present on authenticated pages
+    var existingMenuBtn = document.getElementById("jss-menu-btn");
+    if (pageType === "login") {
+      if (existingMenuBtn) existingMenuBtn.remove();
+    } else if (!existingMenuBtn) {
+      var startEl = document.getElementById("jss-topbar-start");
+      if (startEl) {
+        var menuBtn = createEl("button", {
+          id: "jss-menu-btn",
+          type: "button",
+          class: "jss-icon-btn",
+          "data-jss-injected-btn": "1",
+          "aria-label": "باز کردن منو",
+          "aria-controls": "jss-drawer",
+          "aria-expanded": "false"
+        }, "☰");
+        menuBtn.addEventListener("click", function () {
+          openDrawer();
+        });
+        startEl.insertBefore(menuBtn, startEl.firstChild);
+      }
+    }
+
     var titleNode = document.getElementById("jss-topbar-title");
     if (titleNode && titleNode.textContent !== titleText) {
       titleNode.textContent = titleText;
+    }
+
+    if (credits.length > 0) {
+      document.documentElement.classList.add("jss-has-credits");
+    } else {
+      document.documentElement.classList.remove("jss-has-credits");
     }
 
     var strip = document.getElementById("jss-credit-strip");
@@ -469,8 +555,8 @@
 
       var items = [
         { id: "jss-nav-reserve", label: "رزرو", icon: "🍽️", key: "reserve" },
-        { id: "jss-nav-daily", label: "روزفروش/سبد", icon: "🛒", key: "daily" },
-        { id: "jss-nav-credit", label: "اعتبار/پرداخت", icon: "💳", key: "credit" },
+        { id: "jss-nav-daily", label: "سبد", icon: "🛒", key: "daily" },
+        { id: "jss-nav-credit", label: "اعتبار", icon: "💳", key: "credit" },
         { id: "jss-nav-more", label: "بیشتر", icon: "⋯", key: "more" }
       ];
 
@@ -513,7 +599,6 @@
       document.body.appendChild(existing);
     }
 
-    // Update active state & resolved href metadata
     var mapState = [
       { id: "jss-nav-reserve", active: pageType === "weekly-reservation", link: reserveLink },
       { id: "jss-nav-daily", active: pageType === "daily-sale" || pageType === "food-basket", link: dailyBasketLink },
@@ -614,20 +699,17 @@
       document.body.appendChild(drawer);
     }
 
-    // Sync reduce-effects label
     var reduceEl = document.getElementById("jss-reduce-effects-btn");
     if (reduceEl) {
       var isReduced = document.documentElement.classList.contains("jss-reduce-effects");
       reduceEl.textContent = isReduced ? "کاهش افکت‌ها: روشن" : "کاهش افکت‌ها: خاموش";
     }
 
-    // Sync logout visibility
     var logoutEl = document.getElementById("jss-drawer-logout-btn");
     if (logoutEl) {
       logoutEl.style.display = findLogoutControl() ? "flex" : "none";
     }
 
-    // Populate live menu links cleanly
     var drawerBody = document.getElementById("jss-drawer-body");
     if (drawerBody) {
       var links = findMenuLinks();
@@ -689,10 +771,8 @@
   }
 
   // --------------------------------------------------------------------------
-  // Login Page Enhancement (never reads password or captcha values)
-  // v0.1.2, from Amir's real-phone screenshot: legacy white banner, yellow
-  // background + plate photo, white-on-white placeholder-only inputs and a
-  // small captcha survived the generic styling. Clean those up here.
+  // Login Page Enhancement (v0.2.0 — Fixes B1, B3, B4, B5, B6, B7, B8)
+  // Never reads password, captcha, or Plain-named input .value!
   // --------------------------------------------------------------------------
   function saveInlineStyle(el) {
     if (!el.getAttribute("data-jss-inline-styled")) {
@@ -709,6 +789,7 @@
   function inputHint(el) {
     return ((el.getAttribute("name") || "") + " " + (el.id || "") + " " +
       (el.getAttribute("placeholder") || "") + " " +
+      (el.getAttribute("data-jss-saved-placeholder") || "") + " " +
       (el.getAttribute("autocomplete") || "")).toLowerCase();
   }
 
@@ -718,7 +799,8 @@
     var i, el, type, hint;
     for (i = 0; i < inputs.length; i++) {
       el = inputs[i];
-      if (isInjected(el)) continue;
+      // Bug B1: NEVER pick or reveal originally-hidden inputs
+      if (isInjected(el) || isOrigHidden(el)) continue;
       type = (el.type || "text").toLowerCase();
       if (type === "hidden" || type === "submit" || type === "button" ||
           type === "checkbox" || type === "radio" || type === "image") continue;
@@ -734,12 +816,11 @@
         out.username = el;
       }
     }
-    // Fallbacks by position: first text field is username; a text field
-    // after the password field is the captcha code field.
     if (!out.username && out.text.length) out.username = out.text[0];
     if (!out.captcha && out.password) {
       var seenPassword = false;
       for (i = 0; i < inputs.length; i++) {
+        if (isOrigHidden(inputs[i])) continue;
         if (inputs[i] === out.password) { seenPassword = true; continue; }
         if (seenPassword && out.text.indexOf(inputs[i]) !== -1 &&
             inputs[i] !== out.username) {
@@ -762,7 +843,7 @@
     var best = null, bestScore = -Infinity;
     for (var j = 0; j < imgs.length; j++) {
       var img = imgs[j];
-      if (isInjected(img)) continue;
+      if (isInjected(img) || isOrigHidden(img)) continue;
       var hint = ((img.getAttribute("src") || "") + " " + (img.id || "") + " " +
         (img.getAttribute("alt") || "") + " " + (img.className || "")).toLowerCase();
       var score = 0;
@@ -770,43 +851,225 @@
       if (hint.indexOf("security") !== -1 || hint.indexOf("کد") !== -1) score += 60;
       if (hint.indexOf("banner") !== -1 || hint.indexOf("logo") !== -1 ||
           hint.indexOf("header") !== -1) score -= 80;
-      // Rendered/natural size: captcha is small, banner is wide.
       var w = img.naturalWidth || img.width || 0;
       var renderedW = img.getBoundingClientRect ? img.getBoundingClientRect().width : 0;
       if ((w && w <= 320) || (renderedW && renderedW <= 280)) score += 25;
       if (w >= 480 || renderedW >= 320) score -= 60;
-      // Proximity to the captcha input in DOM order.
       if (captchaIdx !== -1) {
         var dist = Math.abs(domIndex(img) - captchaIdx);
         score += Math.max(0, 40 - dist);
-        if (domIndex(img) < captchaIdx) score += 5; // image above its input
+        if (domIndex(img) < captchaIdx) score += 5;
       }
       if (form.contains(img)) score += 10;
       if (score > bestScore) { bestScore = score; best = img; }
     }
-    // Only trust a clearly captcha-like / near-input image; never guess-hide
-    // a lone image that might be the captcha.
     return bestScore > 0 ? best : null;
   }
 
-  var captchaMovedFrom = null; // {node, parent, next} for toggle-off restore
+  function classifyLoginElements(form, captchaImg) {
+    var result = { primaryBtn: null, errorNode: null };
+    var i, el, txt;
+
+    // A) Announcements heading, list, and items (Bug B3)
+    var headingCandidates = form.querySelectorAll("h1, h2, h3, h4, button, a, span, div, p, input[type='button'], input[type='submit']");
+    for (i = 0; i < headingCandidates.length; i++) {
+      el = headingCandidates[i];
+      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (el.querySelector && el.querySelector("input, ul, ol")) continue;
+      txt = getButtonLabel(el);
+      if (txt === "اطلاعیه ها" || txt === "اطلاعیه‌ها" || txt === "اطلاعیه‌ها و اخبار" || txt === "اطلاعیه") {
+        el.setAttribute("data-jss-role", "announcements-heading");
+      }
+    }
+
+    var lists = form.querySelectorAll("ul, ol");
+    for (i = 0; i < lists.length; i++) {
+      var list = lists[i];
+      if (isInjected(list) || isOrigHidden(list)) continue;
+      if (list.querySelector("input")) continue;
+      list.setAttribute("data-jss-role", "announcements-list");
+      var listItems = list.querySelectorAll("li");
+      for (var li = 0; li < listItems.length; li++) {
+        var itemEl = listItems[li];
+        if (isInjected(itemEl) || isOrigHidden(itemEl)) continue;
+        var linkInLi = itemEl.querySelector("a, button");
+        if (linkInLi && !isInjected(linkInLi)) {
+          linkInLi.setAttribute("data-jss-role", "announcement-item");
+        } else if (normText(itemEl)) {
+          itemEl.setAttribute("data-jss-role", "announcement-item");
+        }
+      }
+    }
+
+    // Also catch standalone announcement links (date-prefixed or containing اطلاعیه)
+    var allAnchors = form.querySelectorAll("a");
+    for (i = 0; i < allAnchors.length; i++) {
+      el = allAnchors[i];
+      if (isInjected(el) || isOrigHidden(el) || el.getAttribute("data-jss-role")) continue;
+      if (captchaImg && el.contains(captchaImg)) continue;
+      txt = normText(el);
+      if (/(?:13|14|۱۳|۱۴)[0-9۰-۹]{2}\/[0-9۰-۹]{1,2}\/[0-9۰-۹]{1,2}/.test(txt) ||
+          (txt.indexOf("اطلاعیه") !== -1 && txt.length > 10)) {
+        el.setAttribute("data-jss-role", "announcement-item");
+      }
+    }
+
+    // B) Footer ("شرکت پدیده عصر فناوری" / "Powered by") (Bug B3)
+    var footerCandidates = document.querySelectorAll("footer, div, p, span, td");
+    var footerNodes = [];
+    for (i = 0; i < footerCandidates.length; i++) {
+      el = footerCandidates[i];
+      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (el === form || el === document.body) continue;
+      if (el.querySelector && el.querySelector("input, form, ul, ol")) continue;
+      txt = normText(el);
+      if (!txt || txt.length > 180) continue;
+      if (txt.indexOf("پدیده عصر فناوری") !== -1 ||
+          txt.toLowerCase().indexOf("powered by") !== -1 ||
+          txt.indexOf("تمامی حقوق") !== -1) {
+        footerNodes.push(el);
+      }
+    }
+    // Keep only innermost containers so parent wrappers aren't over-marked
+    for (i = 0; i < footerNodes.length; i++) {
+      var fn = footerNodes[i];
+      var hasInnerMatch = false;
+      for (var k = 0; k < footerNodes.length; k++) {
+        if (k !== i && fn.contains(footerNodes[k])) {
+          hasInnerMatch = true;
+          break;
+        }
+      }
+      if (!hasInnerMatch) {
+        // If parent only holds "Powered by" + link, mark the parent as footer
+        var pEl = fn.parentElement;
+        if (pEl && pEl !== form && pEl !== document.body &&
+            !pEl.querySelector("input, ul, ol") && normText(pEl).length <= 180 &&
+            (normText(pEl).toLowerCase().indexOf("powered by") !== -1 ||
+             normText(pEl).indexOf("پدیده عصر فناوری") !== -1)) {
+          pEl.setAttribute("data-jss-role", "footer");
+        } else {
+          fn.setAttribute("data-jss-role", "footer");
+        }
+      }
+    }
+    var footerLinks = document.querySelectorAll('[data-jss-role="footer"] a, a');
+    for (i = 0; i < footerLinks.length; i++) {
+      el = footerLinks[i];
+      if (isInjected(el) || isOrigHidden(el)) continue;
+      txt = normText(el);
+      if ((el.closest && el.closest('[data-jss-role="footer"]')) ||
+          txt.indexOf("پدیده عصر فناوری") !== -1) {
+        el.setAttribute("data-jss-role", "footer-link");
+      }
+    }
+
+    // C) Button & Link Hierarchy (Bug B4): ONLY ONE primary button ("ورود")
+    var actionEls = form.querySelectorAll('button, input[type="submit"], input[type="button"], a');
+    var fallbackPrimary = null;
+
+    for (i = 0; i < actionEls.length; i++) {
+      el = actionEls[i];
+      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (el.getAttribute("data-jss-role")) continue;
+      if (captchaImg && el.contains(captchaImg)) continue;
+
+      var tag = (el.tagName || "").toUpperCase();
+      txt = getButtonLabel(el);
+      if (!txt) continue;
+
+      // Password recovery link
+      if (txt.indexOf("بازیابی") !== -1 || txt.indexOf("فراموشی") !== -1 || txt.indexOf("فراموش") !== -1) {
+        el.setAttribute("data-jss-role", "recovery-link");
+        continue;
+      }
+
+      // Secondary / SSO / server-side login buttons
+      if (txt.indexOf("سمت سرور") !== -1 ||
+          txt.indexOf("پنجره") !== -1 ||
+          txt.indexOf("خدمات هوشمند") !== -1 ||
+          txt.indexOf("یکپارچه") !== -1 ||
+          txt.indexOf("احراز هویت") !== -1 ||
+          txt.toLowerCase().indexOf("sso") !== -1) {
+        el.setAttribute("data-jss-role", "secondary-btn");
+        continue;
+      }
+
+      // Exact primary login button ("ورود" / "ورود به سامانه")
+      if (!result.primaryBtn && (txt === "ورود" || txt === "ورود به سامانه" || txt === "ورود کاربر")) {
+        el.setAttribute("data-jss-role", "primary-btn");
+        result.primaryBtn = el;
+        continue;
+      }
+
+      // Track first submit as fallback primary only if no exact "ورود" exists
+      if (!fallbackPrimary && (tag === "BUTTON" || (tag === "INPUT" && (el.type || "").toLowerCase() === "submit"))) {
+        fallbackPrimary = el;
+      } else if (tag === "BUTTON" || tag === "INPUT") {
+        el.setAttribute("data-jss-role", "secondary-btn");
+      }
+    }
+
+    if (!result.primaryBtn && fallbackPrimary) {
+      fallbackPrimary.setAttribute("data-jss-role", "primary-btn");
+      result.primaryBtn = fallbackPrimary;
+    } else if (fallbackPrimary && fallbackPrimary !== result.primaryBtn && !fallbackPrimary.getAttribute("data-jss-role")) {
+      fallbackPrimary.setAttribute("data-jss-role", "secondary-btn");
+    }
+
+    // D) Validation / captcha error text (Bug B5)
+    var errCandidates = form.querySelectorAll('span, div, p, label, [role="alert"]');
+    var bestErr = null;
+    for (i = 0; i < errCandidates.length; i++) {
+      el = errCandidates[i];
+      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (el.getAttribute("data-jss-role")) continue;
+      if (el.closest && el.closest('[data-jss-role="announcements-list"], [data-jss-role="footer"]')) continue;
+      if (el.querySelector && el.querySelector("input, select, textarea, button, ul, ol")) continue;
+      txt = normText(el);
+      if (txt.length < 5 || txt.length > 220) continue;
+
+      var idClass = ((el.id || "") + " " + (el.className || "")).toLowerCase();
+      var looksLikeError =
+        txt.indexOf("صحیح نمی باشد") !== -1 ||
+        txt.indexOf("صحیح نمی‌باشد") !== -1 ||
+        txt.indexOf("کد امنیتی صحیح") !== -1 ||
+        txt.indexOf("نامعتبر") !== -1 ||
+        txt.indexOf("اشتباه") !== -1 ||
+        txt.indexOf("خطا") !== -1 ||
+        txt.indexOf("الزامی") !== -1 ||
+        idClass.indexOf("error") !== -1 ||
+        idClass.indexOf("validator") !== -1 ||
+        el.getAttribute("role") === "alert";
+
+      if (looksLikeError) {
+        if (!bestErr || txt.length < normText(bestErr).length) {
+          bestErr = el;
+        }
+      }
+    }
+    if (bestErr) {
+      bestErr.setAttribute("data-jss-login-error", "1");
+      result.errorNode = bestErr;
+    }
+
+    return result;
+  }
 
   function enhanceLoginPage() {
     var form = document.querySelector("form");
     if (!form) return;
-    setInlineImportant(form, "background-color", "#111822");
-    setInlineImportant(form, "background-image",
-      "linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04))");
+
     var fields = findLoginInputs(form);
     var captchaImg = findCaptchaImage(form, fields.captcha);
+    var roles = classifyLoginElements(form, captchaImg);
 
-    // 1) Hide decorative/banner images (all except the captcha) and any
-    //    now-empty wrapper that held only decoration.
+    // 1) Hide decorative/banner images (all except the captcha)
     var imgs = document.querySelectorAll("img");
     var i, img;
     for (i = 0; i < imgs.length; i++) {
       img = imgs[i];
-      if (isInjected(img) || img === captchaImg) continue;
+      if (isInjected(img) || isOrigHidden(img) || img === captchaImg) continue;
       img.setAttribute("data-jss-login-decor", "1");
       var wrap = img.parentElement;
       while (wrap && wrap !== form && wrap !== document.body &&
@@ -818,13 +1081,13 @@
       }
     }
 
-    // 2) Strip legacy backgrounds (yellow + plate photo) from containers.
-    //    Inline !important beats legacy stylesheet/inline rules; the
-    //    original style attribute is saved and restored on toggle-off.
+    // 2) Strip legacy backgrounds ONLY from visible non-role, non-error containers
     var containers = form.querySelectorAll("div, section, table, tbody, tr, td, th, span, p");
     for (i = 0; i < containers.length; i++) {
       var c = containers[i];
-      if (isInjected(c)) continue;
+      if (isInjected(c) || isOrigHidden(c)) continue;
+      if (c.getAttribute("data-jss-login-error") === "1") continue;
+      if (c.getAttribute("data-jss-role")) continue;
       setInlineImportant(c, "background-image", "none");
       setInlineImportant(c, "background-color", "transparent");
       setInlineImportant(c, "box-shadow", "none");
@@ -834,8 +1097,7 @@
       setInlineImportant(c, "max-width", "100%");
     }
 
-    // 3) Captcha image: mark, enlarge via CSS, move directly above its
-    //    input (moving the original node keeps click-to-refresh handlers).
+    // 3) Bug B6: Captcha image centered directly above its full-width input
     if (captchaImg) {
       captchaImg.setAttribute("data-jss-captcha-img", "1");
       captchaImg.removeAttribute("data-jss-login-decor");
@@ -843,71 +1105,56 @@
       var parent = captchaImg.parentElement;
       if (parent && parent !== form && !parent.querySelector("input, select, textarea") &&
           !normText(parent)) {
-        node = parent; // wrapper/link/button around only the image
+        node = parent;
         if (parent.tagName !== "A" && parent.tagName !== "BUTTON") {
           parent.setAttribute("data-jss-captcha-box", "1");
         }
       }
       if (fields.captcha && fields.captcha.parentElement &&
           node !== fields.captcha && !node.contains(fields.captcha)) {
-        var before = fields.captcha;
-        // Keep an existing label for the captcha input above the image? No:
-        // image first, then label+input. Insert right before the input;
-        // the injected label (step 5) lands between image and input.
-        if (before.previousElementSibling !== node &&
-            !(node.parentElement === before.parentElement &&
-              node.nextElementSibling === before)) {
-          if (!captchaMovedFrom && node.parentElement) {
-            captchaMovedFrom = {
-              node: node,
-              parent: node.parentElement,
-              next: node.nextSibling
-            };
-          }
-          before.parentElement.insertBefore(node, before);
-        }
+        moveNodeSafely(node, fields.captcha.parentElement, fields.captcha);
       }
     } else {
-      // Fallback: text placeholder container mentioning the security code.
       var divs = form.querySelectorAll("div");
       for (i = 0; i < divs.length; i++) {
-        if (isInjected(divs[i])) continue;
+        if (isInjected(divs[i]) || isOrigHidden(divs[i])) continue;
         var txt = normText(divs[i]);
-        if (txt.indexOf("کد امنیتی") !== -1 && !divs[i].querySelector("input")) {
+        if (txt.indexOf("کد امنیتی") !== -1 && !divs[i].querySelector("input") &&
+            divs[i].getAttribute("data-jss-login-error") !== "1") {
           divs[i].setAttribute("data-jss-captcha-box", "1");
           break;
         }
       }
     }
 
-    // 4) Dark readable inputs (inline !important; placeholder via CSS).
+    // 4) Visible Liquid Glass inputs ONLY (never touch originally-hidden inputs — Bug B1)
     var styled = [fields.username, fields.password, fields.captcha];
     for (i = 0; i < fields.text.length; i++) {
       if (styled.indexOf(fields.text[i]) === -1) styled.push(fields.text[i]);
     }
     for (i = 0; i < styled.length; i++) {
       var input = styled[i];
-      if (!input) continue;
+      if (!input || isOrigHidden(input)) continue;
       setInlineImportant(input, "display", "block");
       setInlineImportant(input, "width", "100%");
       setInlineImportant(input, "max-width", "100%");
       setInlineImportant(input, "min-height", "52px");
       setInlineImportant(input, "margin-inline", "0");
-      setInlineImportant(input, "padding", "12px 14px");
-      setInlineImportant(input, "border", "1px solid rgba(255,255,255,0.18)");
-      setInlineImportant(input, "border-radius", "12px");
-      setInlineImportant(input, "background-color", "#0f1620");
+      setInlineImportant(input, "padding", "12px 16px");
+      setInlineImportant(input, "border", "1px solid rgba(255,255,255,0.15)");
+      setInlineImportant(input, "border-radius", "18px");
+      setInlineImportant(input, "background-color", "rgba(255,255,255,0.05)");
       setInlineImportant(input, "background-image", "none");
-      setInlineImportant(input, "color", "#f3f6f9");
-      setInlineImportant(input, "-webkit-text-fill-color", "#f3f6f9");
+      setInlineImportant(input, "color", "#f4f7fb");
+      setInlineImportant(input, "-webkit-text-fill-color", "#f4f7fb");
       setInlineImportant(input, "caret-color", "#2dd4bf");
       setInlineImportant(input, "font-size", "16px");
       setInlineImportant(input, "text-align", "start");
-      setInlineImportant(input, "box-shadow", "none");
+      setInlineImportant(input, "box-shadow", "inset 0 1px 0 rgba(255,255,255,0.09)");
       setInlineImportant(input, "box-sizing", "border-box");
     }
 
-    // 5) Visible labels for placeholder-only fields + aria-label.
+    // 5) Visible labels + Bug B7: eliminate duplicate label/placeholder text
     var labelSpecs = [
       { el: fields.username, key: "username", fallback: "نام کاربری" },
       { el: fields.password, key: "password", fallback: "گذرواژه" },
@@ -915,36 +1162,59 @@
     ];
     for (i = 0; i < labelSpecs.length; i++) {
       var spec = labelSpecs[i];
-      if (!spec.el || !spec.el.parentElement) continue;
-      var labelText = (spec.el.getAttribute("placeholder") || "").trim() || spec.fallback;
+      if (!spec.el || !spec.el.parentElement || isOrigHidden(spec.el)) continue;
+
+      var origPh = (spec.el.getAttribute("data-jss-saved-placeholder") ||
+        spec.el.getAttribute("placeholder") || "").trim();
+      var existingLabelNode = (spec.el.id && form.querySelector('label[for="' + spec.el.id + '"]')) ||
+        (spec.el.closest && spec.el.closest("label")) || null;
+      var visibleLabelText = existingLabelNode ? normText(existingLabelNode) : "";
+
+      if (!visibleLabelText) {
+        visibleLabelText = origPh || spec.fallback;
+        if (!form.querySelector('[data-jss-label-for="' + spec.key + '"]')) {
+          var lab = createEl("div", {
+            class: "jss-login-label",
+            "data-jss-label-for": spec.key,
+            "aria-hidden": "true"
+          }, visibleLabelText);
+          spec.el.parentElement.insertBefore(lab, spec.el);
+        }
+      }
+
       if (!spec.el.getAttribute("aria-label")) {
-        spec.el.setAttribute("aria-label", labelText);
+        spec.el.setAttribute("aria-label", visibleLabelText);
         spec.el.setAttribute("data-jss-aria-added", "1");
       }
-      var hasLabel = !!(spec.el.id &&
-        form.querySelector('label[for="' + spec.el.id + '"]')) ||
-        !!(spec.el.closest && spec.el.closest("label") &&
-           normText(spec.el.closest("label")));
-      if (hasLabel) continue;
-      if (form.querySelector('[data-jss-label-for="' + spec.key + '"]')) continue;
-      var lab = createEl("div", {
-        class: "jss-login-label",
-        "data-jss-label-for": spec.key,
-        "aria-hidden": "true"
-      }, labelText);
-      spec.el.parentElement.insertBefore(lab, spec.el);
+
+      // Bug B7: clear placeholder when it repeats the visible label
+      var currentPh = (spec.el.getAttribute("placeholder") || "").trim();
+      if (currentPh && visibleLabelText &&
+          (currentPh === visibleLabelText ||
+           currentPh.indexOf(visibleLabelText) !== -1 ||
+           visibleLabelText.indexOf(currentPh) !== -1)) {
+        if (spec.el.getAttribute("data-jss-saved-placeholder") === null) {
+          spec.el.setAttribute("data-jss-saved-placeholder", currentPh);
+        }
+        spec.el.setAttribute("placeholder", "");
+      }
+    }
+
+    // 6) Bug B5: Move validation/captcha error directly above primary login button
+    if (roles.errorNode && roles.primaryBtn && roles.primaryBtn.parentElement &&
+        roles.errorNode !== roles.primaryBtn && !roles.errorNode.contains(roles.primaryBtn)) {
+      moveNodeSafely(roles.errorNode, roles.primaryBtn.parentElement, roles.primaryBtn);
     }
   }
 
   // --------------------------------------------------------------------------
-  // Weekly Reservation: Meal Segmented Control, Week Switcher, Day Cards, Save
+  // Weekly Reservation: Sliding RTL Meal Control, Week Switcher, Day Cards, Save
   // --------------------------------------------------------------------------
   function findMealControl() {
-    // Pattern A: <select> with options صبحانه / ناهار / شام
     var selects = document.querySelectorAll("select");
     for (var i = 0; i < selects.length; i++) {
       var sel = selects[i];
-      if (isInjected(sel)) continue;
+      if (isInjected(sel) || isOrigHidden(sel)) continue;
       var optText = "";
       for (var j = 0; j < sel.options.length; j++) {
         optText += " " + normText(sel.options[j]);
@@ -954,14 +1224,13 @@
       }
     }
 
-    // Pattern B: radio / tab controls for صبحانه / ناهار / شام (even if شام is after table in DOM)
     var meals = ["صبحانه", "ناهار", "شام"];
     var found = {};
     var count = 0;
     var labels = document.querySelectorAll("label, a, button, [role='tab']");
     for (var k = 0; k < labels.length; k++) {
       var node = labels[k];
-      if (isInjected(node)) continue;
+      if (isInjected(node) || isOrigHidden(node)) continue;
       var txt = normText(node);
       for (var m = 0; m < meals.length; m++) {
         if (txt === meals[m] && !found[meals[m]]) {
@@ -994,8 +1263,15 @@
       existing = createEl("div", {
         id: "jss-meal-seg",
         role: "group",
-        "aria-label": "انتخاب وعده غذایی"
+        "aria-label": "انتخاب وعده غذایی",
+        "data-jss-active-idx": "0"
       });
+
+      // Sliding Liquid Glass indicator
+      existing.appendChild(createEl("span", {
+        class: "jss-meal-indicator",
+        "aria-hidden": "true"
+      }));
 
       for (var i = 0; i < mealsOrder.length; i++) {
         (function (mealName) {
@@ -1034,7 +1310,6 @@
       form.insertBefore(existing, form.firstChild);
     }
 
-    // Hide raw selector visually while keeping it submittable in DOM
     if (meal.kind === "select") {
       var wrap = meal.el.closest("label") || meal.el;
       wrap.classList.add("jss-visually-hidden-control");
@@ -1072,19 +1347,21 @@
     }
 
     var btns = seg.querySelectorAll(".jss-meal-btn");
+    var activeIdx = 0;
     for (var i = 0; i < btns.length; i++) {
       var m = btns[i].getAttribute("data-jss-meal") || "";
       var isActive = activeMeal.indexOf(m) !== -1;
       btns[i].setAttribute("aria-pressed", isActive ? "true" : "false");
+      if (isActive) activeIdx = i;
     }
+    seg.setAttribute("data-jss-active-idx", String(activeIdx));
   }
 
   function findWeekControl() {
-    // Pattern A: <select> with options containing هفته
     var selects = document.querySelectorAll("select");
     for (var i = 0; i < selects.length; i++) {
       var sel = selects[i];
-      if (isInjected(sel)) continue;
+      if (isInjected(sel) || isOrigHidden(sel)) continue;
       var nameAttr = (sel.getAttribute("name") || "").toLowerCase();
       var optText = "";
       for (var j = 0; j < sel.options.length; j++) {
@@ -1095,9 +1372,6 @@
       }
     }
 
-    // Pattern B: buttons with aria-label / title هفته قبلی / هفته بعدی
-    // Exclude injected nodes: our own week buttons carry the same aria-labels,
-    // and matching them made prev/next click themselves (dead buttons).
     var prevBtn = document.querySelector('[aria-label*="هفته قبلی"]:not([data-jss-injected]), [title*="هفته قبلی"]:not([data-jss-injected])');
     var nextBtn = document.querySelector('[aria-label*="هفته بعدی"]:not([data-jss-injected]), [title*="هفته بعدی"]:not([data-jss-injected])');
     var currBtn = document.querySelector('[aria-label*="هفته جاری"]:not([data-jss-injected]), [title*="هفته جاری"]:not([data-jss-injected])');
@@ -1184,8 +1458,6 @@
       var wrap = week.el.closest("label") || week.el;
       wrap.classList.add("jss-visually-hidden-control");
     } else if (week.kind === "buttons") {
-      // Hide original icon buttons (our bar drives them); leave any
-      // Jalali date-range text in the page visible.
       [week.prev, week.curr, week.next].forEach(function (b) {
         if (b) b.classList.add("jss-visually-hidden-control");
       });
@@ -1219,7 +1491,7 @@
     var buttons = document.querySelectorAll('button, input[type="submit"], input[type="button"]');
     for (var i = 0; i < buttons.length; i++) {
       var btn = buttons[i];
-      if (isInjected(btn)) continue;
+      if (isInjected(btn) || isOrigHidden(btn)) continue;
       var nameAttr = (btn.getAttribute("name") || "").toLowerCase();
       var label = getButtonLabel(btn);
       if (
@@ -1291,10 +1563,11 @@
   }
 
   function cardifyTables(pageType) {
+    if (pageType === "login") return;
     var tables = document.querySelectorAll("table");
     for (var t = 0; t < tables.length; t++) {
       var table = tables[t];
-      if (isInjected(table)) continue;
+      if (isInjected(table) || isOrigHidden(table)) continue;
 
       var headers = [];
       var headerCells = table.querySelectorAll("thead th");
@@ -1317,10 +1590,16 @@
 
       for (var r = 0; r < rows.length; r++) {
         var row = rows[r];
+        if (isOrigHidden(row)) continue;
         var cells = row.querySelectorAll("td");
         if (!cells.length) continue;
 
-        // Check for empty-grid single cell
+        // Capped stagger entrance (first 8 cards only, once per render)
+        if (r < 8 && !row.getAttribute("data-jss-stagger-done")) {
+          row.setAttribute("data-jss-stagger", "1");
+          row.setAttribute("data-jss-stagger-done", "1");
+        }
+
         var rowText = normText(row);
         if (
           cells.length === 1 &&
@@ -1367,7 +1646,6 @@
                 if (!cb || cb.disabled) return;
                 var target = ev.target;
                 if (target && target.closest && target.closest("input, select, button, a, label, option, textarea")) {
-                  // Let native control handle its own event; sync visual state after
                   setTimeout(function () {
                     trEl.setAttribute("data-jss-checked", cb.checked ? "1" : "0");
                   }, 0);
@@ -1386,33 +1664,31 @@
   // --------------------------------------------------------------------------
   // Generic Forms, Empty States & Toasts
   // --------------------------------------------------------------------------
-  function enhanceGenericElements() {
-    // Radio/checkbox labels -> full-width tappable rows (fallback for browsers without :has)
+  function enhanceGenericElements(pageType) {
     var labels = document.querySelectorAll("label");
     for (var i = 0; i < labels.length; i++) {
-      if (isInjected(labels[i])) continue;
+      if (isInjected(labels[i]) || isOrigHidden(labels[i])) continue;
       if (labels[i].querySelector('input[type="radio"], input[type="checkbox"]')) {
         labels[i].setAttribute("data-jss-choice-row", "1");
       }
     }
 
-    // Empty-grid paragraphs/divs
     var emptyCandidates = document.querySelectorAll(".empty-grid, [class*='empty' i]");
     for (var e = 0; e < emptyCandidates.length; e++) {
-      if (!isInjected(emptyCandidates[e])) {
+      if (!isInjected(emptyCandidates[e]) && !isOrigHidden(emptyCandidates[e])) {
         emptyCandidates[e].setAttribute("data-jss-empty-state", "1");
       }
     }
 
-    // Toasts / notifications lifted above bottom nav
+    // On login page, inline validation errors are handled by Bug B5 (not floating toasts)
+    if (pageType === "login") return;
+
     var toasts = document.querySelectorAll('.toast, [class*="toast" i], [role="alert"]');
     if (!toasts.length) {
-      // Live Cullinan toast class is unknown; match its known message text
-      // on the smallest containing element instead.
       var divs = document.querySelectorAll("div, span");
       var best = null;
       for (var d = 0; d < divs.length; d++) {
-        if (isInjected(divs[d])) continue;
+        if (isInjected(divs[d]) || isOrigHidden(divs[d])) continue;
         var dtxt = normText(divs[d]);
         if (dtxt.length > 8 && dtxt.length < 220 &&
             (dtxt.indexOf("خطا در اجرای عملیات") !== -1 || dtxt.indexOf("توجه !") !== -1 || dtxt.indexOf("توجه!") !== -1)) {
@@ -1423,7 +1699,7 @@
     }
     for (var t = 0; t < toasts.length; t++) {
       var toast = toasts[t];
-      if (isInjected(toast)) continue;
+      if (isInjected(toast) || isOrigHidden(toast)) continue;
       toast.setAttribute("data-jss-toast", "1");
       var txt = normText(toast);
       if (txt.indexOf("خطا") !== -1) {
@@ -1441,6 +1717,9 @@
     if (isApplying) return;
     isApplying = true;
     try {
+      // Bug B1: Record originally-hidden elements BEFORE adding html.jss-active
+      snapshotOrigHidden();
+
       injectStyle();
       ensureViewport();
 
@@ -1480,9 +1759,8 @@
       }
 
       cardifyTables(pageType);
-      enhanceGenericElements();
+      enhanceGenericElements(pageType);
     } catch (_err) {
-      // Fail soft: skin error must never break underlying WebForms page
       if (root.console && typeof root.console.warn === "function") {
         root.console.warn("[jahrom-self-skin] non-fatal apply error");
       }
@@ -1532,7 +1810,6 @@
 
   function showReopenPill() {
     if (document.getElementById("jss-reopen-pill")) return;
-    // Keep minimal inline style on pill so it remains usable after jss-style is removed
     var pill = createEl("button", {
       id: "jss-reopen-pill",
       type: "button",
@@ -1540,7 +1817,7 @@
     }, "پوسته موبایل");
     pill.style.cssText =
       "position:fixed;bottom:16px;left:16px;z-index:2147483000;min-height:44px;padding:8px 16px;" +
-      "border-radius:999px;border:1px solid #2dd4bf;background:#0f1720;color:#f3f6f9;" +
+      "border-radius:999px;border:1px solid rgba(55,224,216,0.45);background:#0c1018;color:#f4f7fb;" +
       "font-family:system-ui,Tahoma,sans-serif;font-size:13px;font-weight:600;cursor:pointer;";
     pill.addEventListener("click", function () {
       enableSkin();
@@ -1556,7 +1833,10 @@
       restoreViewport();
 
       var html = document.documentElement;
-      html.classList.remove("jss-active", "jss-reduce-effects", "jss-page-login", "jss-has-sticky-save");
+      html.classList.remove(
+        "jss-active", "jss-reduce-effects", "jss-page-login",
+        "jss-has-sticky-save", "jss-has-credits"
+      );
       html.removeAttribute("data-jss-page");
 
       // Remove all injected DOM nodes (including injected style & viewport)
@@ -1565,18 +1845,41 @@
         injected[i].remove();
       }
 
-      // Restore hidden controls & strip data-jss-* markers from host DOM
+      // Move any relocated original nodes (captcha, error banner) back in reverse order
+      for (var m = movedNodes.length - 1; m >= 0; m--) {
+        var rec = movedNodes[m];
+        if (rec && rec.parent && rec.node) {
+          try {
+            rec.parent.insertBefore(rec.node, rec.next);
+          } catch (_e2) {
+            // Original parent may be gone after postback
+          }
+        }
+      }
+      movedNodes = [];
+
+      // Restore original placeholders cleared to prevent label duplication (Bug B7)
+      var phEls = document.querySelectorAll("[data-jss-saved-placeholder]");
+      for (var p = 0; p < phEls.length; p++) {
+        phEls[p].setAttribute("placeholder", phEls[p].getAttribute("data-jss-saved-placeholder") || "");
+        phEls[p].removeAttribute("data-jss-saved-placeholder");
+      }
+
+      // Restore hidden controls & strip all data-jss-* markers from host DOM
       var marked = document.querySelectorAll(
         "[data-jss-hidden-chrome], [data-jss-cardified], [data-jss-label], [data-jss-col], " +
         "[data-jss-has-select], [data-jss-day-card], [data-jss-disabled], [data-jss-checked], " +
         "[data-jss-empty-state], [data-jss-toast], [data-jss-toast-type], [data-jss-choice-row], [data-jss-header-controls], " +
-        "[data-jss-captcha-box], [data-jss-captcha-img], [data-jss-login-decor], [data-jss-aria-added], .jss-visually-hidden-control"
+        "[data-jss-captcha-box], [data-jss-captcha-img], [data-jss-login-decor], [data-jss-aria-added], " +
+        "[data-jss-orig-hidden], [data-jss-role], [data-jss-login-error], [data-jss-stagger], [data-jss-stagger-done], " +
+        ".jss-visually-hidden-control"
       );
       var attrsToRemove = [
         "data-jss-hidden-chrome", "data-jss-cardified", "data-jss-label", "data-jss-col",
         "data-jss-has-select", "data-jss-day-card", "data-jss-disabled", "data-jss-checked",
         "data-jss-empty-state", "data-jss-toast", "data-jss-toast-type", "data-jss-choice-row", "data-jss-header-controls",
-        "data-jss-captcha-box", "data-jss-captcha-img", "data-jss-login-decor"
+        "data-jss-captcha-box", "data-jss-captcha-img", "data-jss-login-decor",
+        "data-jss-orig-hidden", "data-jss-role", "data-jss-login-error", "data-jss-stagger", "data-jss-stagger-done"
       ];
       for (var j = 0; j < marked.length; j++) {
         marked[j].classList.remove("jss-visually-hidden-control");
@@ -1589,17 +1892,7 @@
         }
       }
 
-      // Move the captcha image/wrapper back to its original place.
-      if (captchaMovedFrom && captchaMovedFrom.parent &&
-          captchaMovedFrom.node) {
-        try {
-          captchaMovedFrom.parent.insertBefore(
-            captchaMovedFrom.node, captchaMovedFrom.next);
-        } catch (_e2) { /* original parent may be gone after postback */ }
-        captchaMovedFrom = null;
-      }
-
-      // Restore original inline styles saved by login cleanup.
+      // Restore original inline styles saved by login cleanup
       var styledEls = document.querySelectorAll("[data-jss-inline-styled]");
       for (var s2 = 0; s2 < styledEls.length; s2++) {
         var saved = styledEls[s2].getAttribute("data-jss-saved-style") || "";
@@ -1656,7 +1949,6 @@
 
   function init() {
     if (root.__JSS__ && root.__JSS__.initialized) {
-      // Idempotent re-invocation (e.g. bookmarklet clicked twice)
       if (!document.documentElement.classList.contains("jss-active")) {
         enableSkin();
       } else {

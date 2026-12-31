@@ -4,10 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ورود — fixture</title>
-  <!-- Legacy Cullinan-like styling (fake): yellow page, plate photo behind the
-       form, full-width white banner, white placeholder-only inputs with
-       white-on-white placeholders, small captcha image. Mirrors Amir's
-       real-phone screenshot 2026-12-31. Fake data only. -->
+  <!-- Legacy Cullinan-like login fixture (fake data only) reproducing all
+       real-device Galaxy A34 findings (B1–B7):
+       - B1: originally-hidden duplicate username/password pair (display:none)
+       - B2: login page (must have zero hamburger/drawer/bottom-nav)
+       - B3: «اطلاعیه ها» heading + <ul><li> announcements + footer «شرکت پدیده عصر فناوری»
+       - B4: single primary «ورود» + secondary «ورود سمت سرور» & SSO + «بازیابی گذرواژه»
+       - B5: validation error «کد امنیتی صحیح نمی باشد» originally below buttons
+       - B6: small captcha image + captcha input
+       - B7: placeholder-only inputs duplicating visible label text -->
   <style>
     body{font-family:Tahoma,sans-serif;background:#f5b301;margin:0}
     .legacy-login-wrap{
@@ -26,6 +31,9 @@
     .legacy-captcha img{width:92px;height:auto;background:#ffffff}
     .legacy-login-wrap button{display:block;width:92%;margin:10px auto;padding:14px}
     .legacy-login-wrap a{display:block;text-align:center}
+    .legacy-err{display:block;color:#c00;font-size:13px;text-align:center;margin:8px 0}
+    .legacy-news-list{padding-inline-start:20px;margin:8px 0}
+    .legacy-footer{font-size:12px;text-align:center;margin-top:16px}
   </style>
   <link rel="stylesheet" href="../src/skin.css">
 </head>
@@ -37,18 +45,47 @@
         <img alt="سامانه تغذیه کالینان — دانشگاه جهرم (بنر ساختگی)"
              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='180'%3E%3Crect width='640' height='180' fill='%23ffffff'/%3E%3Ctext x='320' y='82' font-size='30' text-anchor='middle' fill='%23333'%3ECULLINAN AUTOMATION%3C/text%3E%3Ctext x='320' y='128' font-size='24' text-anchor='middle' fill='%23666'%3EJahrom University (fake banner)%3C/text%3E%3C/svg%3E">
       </div>
-      <input type="text" name="ctl00$cphMain$txtUserName" autocomplete="username" placeholder="نام کاربری">
-      <input type="password" name="ctl00$cphMain$txtPassword" autocomplete="current-password" placeholder="گذرواژه">
+
+      <input type="text" id="ctl00_cphMain_txtUserName" name="ctl00$cphMain$txtUserName" autocomplete="username" placeholder="نام کاربری">
+      <input type="password" id="ctl00_cphMain_txtPassword" name="ctl00$cphMain$txtPassword" autocomplete="current-password" placeholder="گذرواژه">
+
+      <!-- B1: Originally-hidden duplicate credential pair (must stay hidden!) -->
+      <div id="ctl00_cphMain_pnlHiddenLogin" class="legacy-hidden-auth" style="display:none">
+        <input type="text" id="ctl00_cphMain_txtDupUser" name="ctl00$cphMain$txtDupUser" placeholder="نام کاربری">
+        <input type="password" id="ctl00_cphMain_txtDupPass" name="ctl00$cphMain$txtDupPass" placeholder="گذرواژه">
+      </div>
+
       <div class="legacy-captcha">
         <a href="#" id="fake-captcha-refresh" title="تصویر جدید">
           <img id="ctl00_cphMain_imgCaptcha" alt="کد امنیتی"
                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='44'%3E%3Crect width='120' height='44' fill='%23f2f2f2'/%3E%3Ctext x='60' y='31' font-size='26' letter-spacing='4' text-anchor='middle' fill='%23333'%3E1234%3C/text%3E%3C/svg%3E">
         </a>
       </div>
-      <input type="text" name="ctl00$cphMain$txtCaptcha" inputmode="numeric" placeholder="کد امنیتی">
-      <button type="submit" name="ctl00$cphMain$btnLogin">ورود</button>
-      <button type="submit" name="ctl00$cphMain$btnSso">ورود از پنجره خدمات هوشمند دانشگاهی</button>
-      <a href="#">بازیابی گذرواژه</a>
+      <input type="text" id="ctl00_cphMain_txtCaptcha" name="ctl00$cphMain$txtCaptcha" inputmode="numeric" placeholder="کد امنیتی">
+
+      <button type="submit" id="ctl00_cphMain_btnLogin" name="ctl00$cphMain$btnLogin">ورود</button>
+      <button type="submit" id="ctl00_cphMain_btnServerLogin" name="ctl00$cphMain$btnServerLogin">ورود سمت سرور</button>
+      <button type="submit" id="ctl00_cphMain_btnSso" name="ctl00$cphMain$btnSso">ورود از پنجره خدمات هوشمند دانشگاهی</button>
+      <a href="#" id="ctl00_cphMain_lnkRecovery">بازیابی گذرواژه</a>
+
+      <!-- B5: Validation error originally rendered below buttons -->
+      <span id="ctl00_cphMain_lblError" class="legacy-err">کد امنیتی صحیح نمی باشد</span>
+
+      <!-- B3: Announcements section -->
+      <div class="legacy-announcements">
+        <button type="button" id="ctl00_cphMain_btnNewsHeading" class="legacy-news-btn">اطلاعیه ها</button>
+        <ul class="legacy-news-list">
+          <li><a href="#">1403/07/18-اطلاعیه جدید (متن ساختگی)</a></li>
+          <li><a href="#">1403/06/25-برنامه زمان‌بندی رزرو غذا (ساختگی)</a></li>
+          <li><a href="#">1403/05/10-راهنمای افزایش اعتبار (ساختگی)</a></li>
+        </ul>
+      </div>
+
+      <!-- B3: Vendor footer -->
+      <div class="legacy-footer">
+        <span>Powered by </span>
+        <a href="#">شرکت پدیده عصر فناوری</a>
+      </div>
     </div>
   </form>
   <script>
