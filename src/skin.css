@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.2.1 — Liquid Glass)
+   Jahrom University Self-Service Mobile Skin (v0.3.1 — Liquid Glass)
    Scoped strictly under html.jss-active for instant, reversible toggle-off.
    Zero external fonts, zero CDN, zero network requests.
    Original CSS inspired by ZedSecure Liquid Glass design language,
@@ -85,7 +85,7 @@ html.jss-active {
   --jss-tap: 48px;
   --jss-font: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   --jss-topbar-h: 62px;
-  --jss-bottomnav-h: 82px;
+  --jss-bottomnav-h: 78px;
   --jss-sticky-save-h: 0px;
   --jss-safe-bottom: env(safe-area-inset-bottom, 0px);
   --jss-safe-top: env(safe-area-inset-top, 0px);
@@ -101,7 +101,7 @@ html.jss-active {
 }
 
 html.jss-active.jss-has-sticky-save {
-  --jss-sticky-save-h: 74px;
+  --jss-sticky-save-h: 78px;
 }
 
 html.jss-active.jss-page-login {
@@ -137,7 +137,7 @@ html.jss-active body {
   position: relative;
   margin: 0 !important;
   padding-block-start: calc(var(--jss-topbar-h) + var(--jss-safe-top) + var(--jss-space-3)) !important;
-  padding-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + var(--jss-space-6)) !important;
+  padding-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + 44px) !important;
   padding-inline: var(--jss-space-3) !important;
   min-height: 100vh;
   max-width: 100vw;
@@ -189,18 +189,10 @@ html.jss-active [tabindex]:focus-visible {
   outline-offset: 2px !important;
 }
 
-/* Hide legacy desktop chrome cleanly without deleting DOM nodes */
-html.jss-active [data-jss-hidden-chrome="1"] {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-  pointer-events: none !important;
+/* Hide legacy desktop chrome cleanly from page flow without deleting DOM nodes (P1, P2) */
+html.jss-active [data-jss-hidden-chrome="1"],
+html.jss-active body form [data-jss-hidden-chrome="1"] {
+  display: none !important;
   visibility: hidden !important;
 }
 
@@ -353,7 +345,7 @@ html.jss-active.jss-page-login #jss-drawer-backdrop {
 
 html.jss-active .jss-credit-strip {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
   padding: 0 var(--jss-space-3) var(--jss-space-2);
   max-width: 600px;
@@ -366,9 +358,12 @@ html.jss-active .jss-credit-strip:empty {
 
 html.jss-active .jss-credit-chip {
   display: inline-flex;
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 4px 8px;
   border-radius: var(--jss-radius-pill);
   background: var(--jss-accent-soft);
   border: 1px solid rgba(45, 212, 191, 0.28);
@@ -578,6 +573,88 @@ html.jss-active .jss-drawer-footer {
   gap: var(--jss-space-2);
 }
 
+/* Display-only User Summary Card inside Drawer (P7) */
+html.jss-active .jss-drawer-user {
+  padding: 12px 14px;
+  margin-block-end: var(--jss-space-2);
+  border-radius: var(--jss-radius-sm);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  background: var(--jss-accent-soft);
+  box-shadow: var(--jss-specular);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+html.jss-active .jss-drawer-user-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--jss-text);
+  line-height: 1.4;
+}
+
+html.jss-active .jss-drawer-user-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--jss-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Authenticated Layout Normalization (P3, P4 — Full-Width, No White Column)
+   ========================================================================== */
+html.jss-active:not(.jss-page-login) [data-jss-main-wrap="1"],
+html.jss-active:not(.jss-page-login) body > div:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
+html.jss-active:not(.jss-page-login) body > main:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
+html.jss-active:not(.jss-page-login) body > section:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
+html.jss-active:not(.jss-page-login) form > div:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]):not([data-jss-toast="1"]):not([data-jss-empty-state="1"]):not(.jss-visually-hidden-control),
+html.jss-active:not(.jss-page-login) form div:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]):not([data-jss-toast="1"]):not([data-jss-empty-state="1"]):not(.jss-card):not(.jss-visually-hidden-control),
+html.jss-active:not(.jss-page-login) form section:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
+html.jss-active:not(.jss-page-login) form main:not([data-jss-injected]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]) {
+  display: block !important;
+  float: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: var(--jss-border) !important;
+  color: var(--jss-text) !important;
+}
+
+/* Strip white backgrounds & dark/white-on-white text inside authenticated content */
+html.jss-active:not(.jss-page-login) form p:not([data-jss-toast="1"]):not([data-jss-empty-state="1"]),
+html.jss-active:not(.jss-page-login) form span:not([data-jss-injected]):not([data-jss-toast="1"]):not([data-jss-empty-state="1"]),
+html.jss-active:not(.jss-page-login) form h1:not([data-jss-injected]),
+html.jss-active:not(.jss-page-login) form h2:not([data-jss-injected]),
+html.jss-active:not(.jss-page-login) form h3:not([data-jss-injected]),
+html.jss-active:not(.jss-page-login) form h4:not([data-jss-injected]) {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--jss-text) !important;
+  max-width: 100% !important;
+}
+
+/* Non-cardified legacy layout tables (master-page wrappers) stack cleanly */
+html.jss-active:not(.jss-page-login) form table:not([data-jss-cardified="1"]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]),
+html.jss-active:not(.jss-page-login) form table:not([data-jss-cardified="1"]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]) > tbody,
+html.jss-active:not(.jss-page-login) form table:not([data-jss-cardified="1"]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]) > tbody > tr:not([data-jss-hidden-chrome="1"]),
+html.jss-active:not(.jss-page-login) form table:not([data-jss-cardified="1"]):not([data-jss-hidden-chrome="1"]):not([data-jss-orig-hidden="1"]) > tbody > tr:not([data-jss-hidden-chrome="1"]) > td:not([data-jss-hidden-chrome="1"]) {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  padding-inline: 0 !important;
+  float: none !important;
+}
+
 /* ==========================================================================
    Main Content Container & Generic Form / Liquid Glass Card Layout
    ========================================================================== */
@@ -653,8 +730,10 @@ html.jss-active select:not([data-jss-orig-hidden="1"]),
 html.jss-active textarea:not([data-jss-orig-hidden="1"]) {
   width: 100% !important;
   max-width: 100% !important;
-  min-height: 52px !important;
-  padding: 12px 16px !important;
+  min-height: 48px !important;
+  height: auto !important;
+  max-height: 56px !important;
+  padding: 11px 16px !important;
   border-radius: var(--jss-radius-control) !important;
   border: 1px solid var(--jss-border-strong) !important;
   background-color: var(--jss-glass-input) !important;
@@ -687,8 +766,15 @@ html.jss-active select {
   padding-inline-end: 36px !important;
 }
 
+html.jss-active select option {
+  background-color: #10151f;
+  color: #f4f7fb;
+}
+
 html.jss-active textarea {
   min-height: 96px !important;
+  max-height: none !important;
+  height: auto !important;
   resize: vertical;
 }
 
@@ -1174,7 +1260,7 @@ html.jss-active .jss-week-btn:active {
 /* Sticky Glass Save Bar above floating bottom nav */
 html.jss-active #jss-sticky-save {
   position: fixed;
-  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom) + 4px);
+  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom) + 14px);
   inset-inline: var(--jss-space-3);
   z-index: 8900;
   max-width: 480px;
@@ -1375,7 +1461,7 @@ html.jss-active [data-jss-empty-state="1"] {
    ========================================================================== */
 html.jss-active [data-jss-toast="1"] {
   position: fixed !important;
-  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + 14px) !important;
+  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + 24px) !important;
   inset-inline: var(--jss-space-3) !important;
   max-width: 480px !important;
   margin-inline: auto !important;

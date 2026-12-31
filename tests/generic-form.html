@@ -4,26 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>فرم عمومی — fixture</title>
-  <style>body{font-family:Tahoma,sans-serif}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px}</style>
+  <style>
+    body{font-family:Tahoma,sans-serif;background:#f5b301;margin:0}
+    .legacy-top-bar{background:#fff;padding:12px}
+    .legacy-right-col{float:right;width:44%;background:#262626;color:#eee;padding:10px}
+    .legacy-left-col{float:left;width:52%;background:#fff;color:#222;padding:10px}
+    table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px}
+  </style>
   <link rel="stylesheet" href="../src/skin.css">
 </head>
 <body>
-  <header>اعتبار: ۰۰۰ تومان <a href="javascript:__doPostBack('ctl00$logout','')">خروج</a></header>
-  <nav class="accordion">
-    <a href="/Reservation/Reservation.aspx">رزرو و خرید هفتگی غذا</a>
-    <a href="/ePay/ePay_Payment.aspx">افزایش اعتبار اینترنتی</a>
-    <a href="/Survey/Survey_Answer.aspx">پاسخ به نظرسنجی</a>
-  </nav>
   <form id="form1" method="post" action="#">
-    <label>مبلغ <input name="ctl00$cphMain$txtAmount" inputmode="numeric"></label><br>
-    <label>درگاه <select name="ctl00$cphMain$ddlGateway"><option>درگاه نمونه</option></select></label><br>
-    <fieldset>
-      <legend>پرسش نظرسنجی نمونه</legend>
-      <label><input type="radio" name="ctl00$cphMain$q1" value="1"> خوب</label>
-      <label><input type="radio" name="ctl00$cphMain$q1" value="2"> متوسط</label>
-    </fieldset>
-    <label>توضیح <textarea name="ctl00$cphMain$txtNote"></textarea></label><br>
-    <button type="submit" name="ctl00$cphMain$btnSubmit">ثبت</button>
+    <input type="hidden" name="__VIEWSTATE" value="FAKE">
+    <div id="ctl00_pnlTop" class="legacy-top-bar">
+      <img alt="Cullinan Logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpolygon points='24,2 46,18 24,46 2,18' fill='%23f5b301'/%3E%3C/svg%3E">
+      <div>سامانه تغذیه کالینان — CULLINAN AUTOMATION</div>
+      <a href="javascript:__doPostBack('ctl00$logout','')" id="ctl00_logout">خروج</a>
+      <span>تاریخ امروز: ۱۴۰۵/۰۱/۰۵</span>
+    </div>
+    <div class="legacy-shell">
+      <div id="ctl00_pnlMenuColumn" class="legacy-right-col">
+        <div>دانشجوی نمونه</div>
+        <div>اعتبار سلف: ۹۵,۰۰۰ ريال</div>
+        <a href="/Reservation/Reservation.aspx">خرید هفتگی غذا</a>
+        <a href="/ePay/ePay_Payment.aspx">افزایش اعتبار اینترنتی</a>
+        <a href="/Survey/Survey_Answer.aspx">پاسخ به نظرسنجی</a>
+      </div>
+      <div id="ctl00_cphMain_pnlBody" class="legacy-left-col" style="background:#ffffff;width:52%;float:left;">
+        <label>مبلغ <input name="ctl00$cphMain$txtAmount" inputmode="numeric"></label><br>
+        <label>درگاه <select name="ctl00$cphMain$ddlGateway"><option>درگاه نمونه</option></select></label><br>
+        <fieldset>
+          <legend>پرسش نظرسنجی نمونه</legend>
+          <label><input type="radio" name="ctl00$cphMain$q1" value="1"> خوب</label>
+          <label><input type="radio" name="ctl00$cphMain$q1" value="2"> متوسط</label>
+        </fieldset>
+        <label>توضیح <textarea name="ctl00$cphMain$txtNote"></textarea></label><br>
+        <button type="submit" name="ctl00$cphMain$btnSubmit">ثبت</button>
+      </div>
+    </div>
   </form>
   <div class="toast">توجه ! پیام نمونه بالای نوار پایین</div>
   <script src="../src/skin.js"></script>

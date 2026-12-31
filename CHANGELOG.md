@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.1 — 2026-12-31 (review fix)
+
+- Credit chips now stay on one row (nowrap, equal-width) so they no longer wrap over the meal segmented control.
+
+## 0.3.0 — 2026-12-31 (post-login chrome hiding, full-width layout & credit/drawer fixes)
+
+### Fixed (from Galaxy A34 / Firefox Android post-login real-site evidence, P1–P8)
+- **P1 — Legacy authenticated header hidden on all post-login pages:** Detect the Cullinan top banner inside `<form>` by live structural/content signals (Cullinan title/logo/diamond images, logout `__doPostBack`, «تاریخ امروز», and desktop footer) and hide it from page flow (`display: none !important`) without touching main content (`cphMain` / tables / inputs).
+- **P2 — Legacy sidebar hidden from page flow:** Detect the dark sidebar column by locating the lowest common ancestor of `>= 3` known-path menu anchors (`/MyCullinan/`, `/Reservation/`, `/FoodBasket/`, `/ePay/`, `/Survey/`) and climbing safely without crossing into main content, capturing the avatar/profile/credit block + accordion menu regardless of tag or class names.
+- **P3 & P4 — Full-width main content & first-class day cards:** Strip legacy white column backgrounds, floats, and fixed widths on authenticated layout wrappers; enforce readable light text (no white-on-white) and normal 48–56px control heights so the 7 glass day cards sit full-width directly below the meal and week controls.
+- **P5 — Bottom spacing & clearance:** Increased body bottom padding and added a clean gap between the sticky save pill and the floating bottom dock so the last day cards and controls are never obscured.
+- **P6 — Credit chips restored (display-only):** Read «اعتبار سلف» and «اعتبار رستوران» (supporting both `ریال` and Arabic `ريال`) from the detected sidebar DOM *before* hiding chrome; display-only, never logged, stored, or transmitted.
+- **P7 — Drawer user summary, live menu & logout:** Display-only user summary (name / student ID when present in sidebar DOM) added at the top of the slide-in drawer alongside all live menu links and the working `__doPostBack` logout trigger.
+- **P8 — Regression safety & fixtures:** Preserved v0.2.1 login fixes, RTL meal segmented control, week bar, per-meal save label, floating dock, and Liquid Glass performance budget; updated `tests/weekly-reservation.html` and `tests/generic-form.html` to mirror the real post-login legacy layout with fake data only.
+
 ## 0.2.1 — 2026-12-31 (review fixes)
 
 - Centered captcha image on login; shortened bottom-nav labels (سبد / اعتبار) to avoid cramped wrapping.

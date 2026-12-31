@@ -3,51 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>رزرو هفتگی — fixture</title>
-  <style>body{font-family:Tahoma,sans-serif}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px}</style>
+  <title>کالینان</title>
+  <!-- Mirrors the REAL legacy Cullinan post-login layout (fake data only):
+       - White top banner INSIDE <form> (plain <div>, no <header> tag or "header" class)
+         with Cullinan text, diamond logo, hamburger, logout __doPostBack, today date
+       - Dark right column INSIDE <form> (plain <div>, no <aside>/<nav> or "sidebar" class)
+         with avatar, fake student name, fake ID, self + restaurant credit (ريال),
+         and accordion menu sections with verified relative paths
+       - Squeezed white left content column with inline white background/width/float
+       - 7-row reservation table + week/meal controls + dynamic save button -->
+  <style>
+    body{font-family:Tahoma,sans-serif;background:#f5b301;margin:0}
+    .legacy-top-bar{background:#fff;padding:12px;border-bottom:1px solid #ddd}
+    .legacy-shell{overflow:hidden}
+    .legacy-right-col{float:right;width:46%;background:#262626;color:#eee;padding:10px}
+    .legacy-left-col{float:left;width:50%;background:#ffffff;color:#222;padding:10px}
+    table{border-collapse:collapse;width:100%}
+    td,th{border:1px solid #999;padding:6px}
+  </style>
   <link rel="stylesheet" href="../src/skin.css">
 </head>
 <body>
-  <header>اعتبار: ۰۰۰ تومان <a href="javascript:__doPostBack('ctl00$logout','')" id="ctl00_logout">خروج</a></header>
-  <nav class="accordion">
-    <a href="/Reservation/Reservation.aspx">رزرو و خرید هفتگی غذا</a>
-    <a href="/Reservation/DailyReservation.aspx">خرید روزفروش</a>
-    <a href="/FoodBasket/FoodBasketBuy.aspx">سبد غذایی</a>
-    <a href="/ePay/ePay_Payment.aspx">افزایش اعتبار اینترنتی</a>
-    <a href="/MyCullinan/MyTransaction.aspx">تراکنش‌های من</a>
-  </nav>
   <form id="form1" method="post" action="#">
     <input type="hidden" name="__VIEWSTATE" value="FAKE">
-    <label>هفته
-      <select name="ctl00$cphMain$ddlWeek">
-        <option>هفته جاری</option>
-        <option>هفته آینده</option>
-      </select>
-    </label>
-    <label>وعده
-      <select name="ctl00$cphMain$ddlMeal">
-        <option>صبحانه</option>
-        <option selected>ناهار</option>
-        <option>شام</option>
-      </select>
-    </label>
-    <div id="ctl00_cphMain_upReserve">
-      <table>
-        <thead>
-          <tr><th>روز</th><th>تاریخ</th><th>غذا</th><th>انتخاب غذا</th><th>سلف</th><th>قیمت</th><th>وضعیت</th><th>رزرو</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>شنبه</td><td>۱۴۰۵/۰۱/۰۱</td><td>غذای نمونه ۱</td><td><select name="ctl00$cphMain$grdReserve$ctl02$ddlFood" disabled><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl02$ddlSelf" disabled><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>غیرفعال</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl02$chkReserve" disabled></td></tr>
-          <tr><td>یکشنبه</td><td>۱۴۰۵/۰۱/۰۲</td><td>غذای نمونه ۲</td><td><select name="ctl00$cphMain$grdReserve$ctl03$ddlFood" disabled><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl03$ddlSelf" disabled><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>غیرفعال</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl03$chkReserve" disabled></td></tr>
-          <tr><td>دوشنبه</td><td>۱۴۰۵/۰۱/۰۳</td><td>غذای نمونه ۳</td><td><select name="ctl00$cphMain$grdReserve$ctl04$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl04$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl04$chkReserve"></td></tr>
-          <tr><td>سه‌شنبه</td><td>۱۴۰۵/۰۱/۰۴</td><td>غذای نمونه ۴</td><td><select name="ctl00$cphMain$grdReserve$ctl05$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl05$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl05$chkReserve"></td></tr>
-          <tr><td>چهارشنبه</td><td>۱۴۰۵/۰۱/۰۵</td><td>غذای نمونه ۵</td><td><select name="ctl00$cphMain$grdReserve$ctl06$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl06$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl06$chkReserve"></td></tr>
-          <tr><td>پنجشنبه</td><td>۱۴۰۵/۰۱/۰۶</td><td>غذای نمونه ۶</td><td><select name="ctl00$cphMain$grdReserve$ctl07$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl07$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl07$chkReserve"></td></tr>
-          <tr><td>جمعه</td><td>۱۴۰۵/۰۱/۰۷</td><td>غذای نمونه ۷</td><td><select name="ctl00$cphMain$grdReserve$ctl08$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl08$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl08$chkReserve"></td></tr>
-        </tbody>
-      </table>
+
+    <!-- P1: Legacy white authenticated header banner inside <form> (no <header> tag) -->
+    <div id="ctl00_pnlTop" class="legacy-top-bar">
+      <img alt="Cullinan Diamond Logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpolygon points='32,4 60,24 32,60 4,24' fill='%23f5b301'/%3E%3C/svg%3E">
+      <div>سامانه تغذیه کالینان — CULLINAN AUTOMATION</div>
+      <a href="javascript:__doPostBack('ctl00$logout','')" id="ctl00_logout" title="خروج">خروج</a>
+      <span>تاریخ امروز: ۱۴۰۵/۰۱/۰۵</span>
     </div>
-    <button type="submit" name="ctl00$cphMain$btnSave">ذخیره ناهار</button>
+
+    <div class="legacy-shell">
+      <!-- P2, P6, P7: Legacy dark sidebar inside <form> (plain <div>, no "sidebar" class) -->
+      <div id="ctl00_pnlMenuColumn" class="legacy-right-col">
+        <div class="user-card">
+          <div class="student-name">دانشجوی نمونه</div>
+          <div>شماره شناسایی: ۴۰۱۰۱۲۳۴۵</div>
+          <div>اعتبار سلف: ۱۲۵,۰۰۰ ريال</div>
+          <div>اعتبار رستوران: ۴۰,۰۰۰ ريال</div>
+        </div>
+        <div class="acc-wrap">
+          <div class="acc-title">کالینان من</div>
+          <a href="/MyCullinan/MyProfile.aspx">پروفایل من</a>
+          <a href="/MyCullinan/MyTransaction.aspx">تراکنش های من</a>
+          <a href="/MyCullinan/MyePayList.aspx">پرداخت های اینترنتی من</a>
+          <a href="/MyCullinan/MyMessage.aspx">پیام های من</a>
+          <a href="/MyCullinan/ChangePassword.aspx">تغییر کلمه عبور و تلفن همراه</a>
+          <div class="acc-title">خرید غذا</div>
+          <a href="/Reservation/Reservation.aspx">خرید هفتگی غذا</a>
+          <a href="/Reservation/ForgotReceipt.aspx">دریافت کد فراموشی</a>
+          <a href="/Reservation/DailyReservation.aspx">خرید روزفروش</a>
+          <div class="acc-title">سبد غذایی</div>
+          <a href="/FoodBasket/FoodBasketBuy.aspx">خرید از سبد غذایی</a>
+          <a href="/FoodBasket/FoodBasketSale.aspx">فروش به سبد غذایی</a>
+          <div class="acc-title">پرداخت اینترنتی</div>
+          <a href="/ePay/ePay_Payment.aspx">افزایش اعتبار اینترنتی</a>
+          <div class="acc-title">نظرسنجی</div>
+          <a href="/Survey/Survey_Answer.aspx">پاسخ به نظرسنجی</a>
+        </div>
+      </div>
+
+      <!-- P3, P4: Squeezed white main content column with inline desktop styles -->
+      <div id="ctl00_cphMain_pnlContent" class="legacy-left-col" style="background:#ffffff;width:50%;float:left;color:#ffffff;">
+        <div style="background-color:#ffffff;color:#ffffff;">بازه هفته: ۱۴۰۵/۰۱/۰۱ تا ۱۴۰۵/۰۱/۰۷</div>
+        <label>هفته
+          <select name="ctl00$cphMain$ddlWeek">
+            <option>هفته جاری</option>
+            <option>هفته آینده</option>
+          </select>
+        </label>
+        <label>وعده
+          <select name="ctl00$cphMain$ddlMeal">
+            <option>صبحانه</option>
+            <option selected>ناهار</option>
+            <option>شام</option>
+          </select>
+        </label>
+        <div id="ctl00_cphMain_upReserve">
+          <table>
+            <thead>
+              <tr><th>روز</th><th>تاریخ</th><th>غذا</th><th>انتخاب غذا</th><th>سلف</th><th>قیمت</th><th>وضعیت</th><th>رزرو</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>شنبه</td><td>۱۴۰۵/۰۱/۰۱</td><td>غذای نمونه ۱</td><td><select name="ctl00$cphMain$grdReserve$ctl02$ddlFood" disabled><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl02$ddlSelf" disabled><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>غیرفعال</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl02$chkReserve" disabled></td></tr>
+              <tr><td>یکشنبه</td><td>۱۴۰۵/۰۱/۰۲</td><td>غذای نمونه ۲</td><td><select name="ctl00$cphMain$grdReserve$ctl03$ddlFood" disabled><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl03$ddlSelf" disabled><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>غیرفعال</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl03$chkReserve" disabled></td></tr>
+              <tr><td>دوشنبه</td><td>۱۴۰۵/۰۱/۰۳</td><td>غذای نمونه ۳</td><td><select name="ctl00$cphMain$grdReserve$ctl04$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl04$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl04$chkReserve"></td></tr>
+              <tr><td>سه‌شنبه</td><td>۱۴۰۵/۰۱/۰۴</td><td>غذای نمونه ۴</td><td><select name="ctl00$cphMain$grdReserve$ctl05$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl05$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl05$chkReserve"></td></tr>
+              <tr><td>چهارشنبه</td><td>۱۴۰۵/۰۱/۰۵</td><td>غذای نمونه ۵</td><td><select name="ctl00$cphMain$grdReserve$ctl06$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl06$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl06$chkReserve"></td></tr>
+              <tr><td>پنجشنبه</td><td>۱۴۰۵/۰۱/۰۶</td><td>غذای نمونه ۶</td><td><select name="ctl00$cphMain$grdReserve$ctl07$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl07$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl07$chkReserve"></td></tr>
+              <tr><td>جمعه</td><td>۱۴۰۵/۰۱/۰۷</td><td>غذای نمونه ۷</td><td><select name="ctl00$cphMain$grdReserve$ctl08$ddlFood"><option>غذای نمونه</option><option>غذای جایگزین</option></select></td><td><select name="ctl00$cphMain$grdReserve$ctl08$ddlSelf"><option>سلف مرکزی</option></select></td><td>۰۰۰ تومان</td><td>قابل رزرو</td><td><input type="checkbox" name="ctl00$cphMain$grdReserve$ctl08$chkReserve"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button type="submit" name="ctl00$cphMain$btnSave">ذخیره ناهار</button>
+      </div>
+    </div>
+
+    <div id="ctl00_pnlFooter" class="legacy-bottom-bar">
+      Cullinan Feeding Automation / Powered by 7Diamonds / Version : 8.11.4.1
+    </div>
   </form>
   <script>
     window.__POSTBACKS__ = [];
@@ -64,7 +120,6 @@
       }
       window.__LAST_SUBMIT_FIELDS__ = names;
     });
-    // Simulate WebForms UpdatePanel partial postback when meal changes
     var mealSel = document.querySelector('select[name="ctl00$cphMain$ddlMeal"]');
     if (mealSel) {
       mealSel.addEventListener("change", function () {

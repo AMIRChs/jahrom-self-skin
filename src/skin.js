@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.2.1 — Liquid Glass)
+   Jahrom University Self-Service Mobile Skin (v0.3.1 — Liquid Glass)
    Pure client-side, zero-network, WebForms-safe, idempotent & reversible.
    Never reads password, captcha, or Plain-named fields.
    Never logs, stores, or transmits personal data, balances, or IDs.
@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.2.1";
+  var VERSION = "0.3.1";
   var STORAGE_ENABLED = "jss_v01_enabled";
   var STORAGE_REDUCE = "jss_v01_reduce_effects";
 
@@ -341,16 +341,217 @@
     return null;
   }
 
-  function findCreditTexts() {
-    // Display-only: amounts already visible in the sidebar/header DOM.
-    // Digit-anchored match so the chip can never swallow following labels.
+  var KNOWN_MENU_PATH_RE = /\/(mycullinan|reservation|foodbasket|epay|survey)\/[^?#]*\.aspx/i;
+  var SIDEBAR_SECTION_LABELS = ["کالینان من", "خرید غذا", "سبد غذایی", "پرداخت اینترنتی", "نظرسنجی"];
+
+  // Guardrail: returns true if el holds main page content (never hide it!)
+  function containsMainContent(el) {
+    if (!el || el.nodeType !== 1) return true;
+    var tag = (el.tagName || "").toUpperCase();
+    if (el === document.body || el === document.documentElement || tag === "FORM") return true;
+    if (el.querySelector('[id*="cphMain" i], [name*="cphMain" i], .empty-grid, #jss-meal-seg, #jss-week-bar')) {
+      return true;
+    }
+    var inputs = el.querySelectorAll("input, select, textarea");
+    for (var i = 0; i < inputs.length; i++) {
+      var inp = inputs[i];
+      if (isInjected(inp) || isOrigHidden(inp)) continue;
+      var t = (inp.type || "").toLowerCase();
+      if (inp.tagName === "SELECT" || inp.tagName === "TEXTAREA" ||
+          (t !== "hidden" && t !== "submit" && t !== "button" && t !== "image")) {
+        return true;
+      }
+    }
+    var tables = el.querySelectorAll("table");
+    for (var tb = 0; tb < tables.length; tb++) {
+      if (isInjected(tables[tb]) || isOrigHidden(tables[tb])) continue;
+      if (tables[tb].querySelector("th") || tables[tb].querySelectorAll("tr").length >= 3) {
+        return true;
+      }
+    }
+    var btns = el.querySelectorAll('button, input[type="submit"], input[type="button"]');
+    for (var b = 0; b < btns.length; b++) {
+      if (isInjected(btns[b]) || isOrigHidden(btns[b])) continue;
+      var lbl = getButtonLabel(btns[b]);
+      if (lbl.indexOf("ذخیره") !== -1 || lbl.indexOf("ثبت رزرو") !== -1) return true;
+    }
+    return false;
+  }
+
+  function hasHeaderBannerText(el) {
+    if (!el) return false;
+    var txt = normText(el);
+    var lower = txt.toLowerCase();
+    return txt.indexOf("سامانه تغذیه کالینان") !== -1 || lower.indexOf("cullinan automation") !== -1;
+  }
+
+  // P2: Robustly locate legacy authenticated sidebar (works on arbitrary <div>/<td> markup)
+  function findLegacySidebar() {
+    var allAnchors = document.querySelectorAll("a[href]");
+    var menuAnchors = [];
+    var i, a, href, lbl;
+    for (i = 0; i < allAnchors.length; i++) {
+      a = allAnchors[i];
+      if (isInjected(a) || isOrigHidden(a)) continue;
+      href = a.getAttribute("href") || "";
+      lbl = normText(a);
+      if (!lbl || lbl === "خروج") continue;
+      if (KNOWN_MENU_PATH_RE.test(href)) {
+        menuAnchors.push(a);
+      }
+    }
+
+    var candidate = null;
+    if (menuAnchors.length >= 3) {
+      // Find lowest common ancestor of all known menu links
+      var cur = menuAnchors[0].parentElement;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        var allInside = true;
+        for (i = 1; i < menuAnchors.length; i++) {
+          if (!cur.contains(menuAnchors[i])) {
+            allInside = false;
+            break;
+          }
+        }
+        if (allInside) {
+          if (!containsMainContent(cur)) {
+            candidate = cur;
+          }
+          break;
+        }
+        cur = cur.parentElement;
+      }
+    }
+
+    // Fallback: container holding >= 2 known accordion headings without main content
+    if (!candidate) {
+      var containers = findMenuContainers();
+      for (i = 0; i < containers.length; i++) {
+        if (containsMainContent(containers[i])) continue;
+        var cTxt = normText(containers[i]);
+        var hits = 0;
+        for (var s = 0; s < SIDEBAR_SECTION_LABELS.length; s++) {
+          if (cTxt.indexOf(SIDEBAR_SECTION_LABELS[s]) !== -1) hits++;
+        }
+        if (hits >= 2 || containers[i].querySelectorAll("a").length >= 3) {
+          candidate = containers[i];
+          break;
+        }
+      }
+    }
+
+    if (!candidate) return null;
+
+    // Climb upward to capture avatar/profile/credit block inside the same sidebar column,
+    // stopping before main content or the top header banner.
+    while (candidate.parentElement &&
+           !containsMainContent(candidate.parentElement) &&
+           !hasHeaderBannerText(candidate.parentElement)) {
+      candidate = candidate.parentElement;
+    }
+    return candidate;
+  }
+
+  // P1: Robustly locate legacy authenticated header banner(s) & desktop footer
+  function findLegacyHeaders(sidebarEl) {
+    var signals = [];
+    var i, el, txt, lower;
+
+    // 1) body > header
+    var bodyHeaders = document.querySelectorAll("body > header:not([data-jss-injected])");
+    for (i = 0; i < bodyHeaders.length; i++) {
+      if (!containsMainContent(bodyHeaders[i])) signals.push(bodyHeaders[i]);
+    }
+
+    // 2) Logout postback link/button (outside sidebar)
+    var logoutEl = findLogoutControl();
+    if (logoutEl && (!sidebarEl || !sidebarEl.contains(logoutEl))) {
+      signals.push(logoutEl);
+    }
+
+    // 3) Cullinan logo / diamond / header images (outside sidebar & main content)
+    var imgs = document.querySelectorAll("img");
+    for (i = 0; i < imgs.length; i++) {
+      el = imgs[i];
+      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (sidebarEl && sidebarEl.contains(el)) continue;
+      var hint = ((el.getAttribute("src") || "") + " " + (el.getAttribute("alt") || "") + " " +
+        (el.id || "") + " " + (el.className || "")).toLowerCase();
+      if (hint.indexOf("captcha") !== -1) continue;
+      if (hint.indexOf("cullinan") !== -1 || hint.indexOf("diamond") !== -1 ||
+          hint.indexOf("logo") !== -1 || hint.indexOf("banner") !== -1 ||
+          hint.indexOf("header") !== -1 || hint.indexOf("logout") !== -1 ||
+          hint.indexOf("power") !== -1) {
+        if (!containsMainContent(el)) signals.push(el);
+      }
+    }
+
+    // 4) Text signals: "سامانه تغذیه کالینان", "CULLINAN AUTOMATION", "تاریخ امروز", legacy footer
+    var textEls = document.querySelectorAll("div, header, footer, nav, section, span, p, td");
+    for (i = 0; i < textEls.length; i++) {
+      el = textEls[i];
+      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (sidebarEl && sidebarEl.contains(el)) continue;
+      if (containsMainContent(el)) continue;
+      txt = normText(el);
+      if (!txt || txt.length > 260) continue;
+      lower = txt.toLowerCase();
+      if (txt.indexOf("سامانه تغذیه کالینان") !== -1 ||
+          lower.indexOf("cullinan automation") !== -1 ||
+          txt.indexOf("تاریخ امروز") !== -1 ||
+          lower.indexOf("cullinan feeding automation") !== -1 ||
+          lower.indexOf("powered by 7diamonds") !== -1) {
+        signals.push(el);
+      }
+    }
+
+    // Climb each signal to its highest safe chrome container
+    var containers = [];
+    for (i = 0; i < signals.length; i++) {
+      var cur = signals[i];
+      if (!cur || containsMainContent(cur)) continue;
+      while (cur.parentElement &&
+             !containsMainContent(cur.parentElement) &&
+             cur.parentElement !== sidebarEl &&
+             !(sidebarEl && cur.parentElement.contains(sidebarEl))) {
+        cur = cur.parentElement;
+      }
+      if (containers.indexOf(cur) === -1) {
+        containers.push(cur);
+      }
+    }
+    return containers;
+  }
+
+  // P6: Read credit chips display-only from sidebar/header DOM BEFORE hiding chrome.
+  // Never log, store, or transmit credit values.
+  function findCreditTexts(sidebarEl) {
     var results = [];
-    var sources = document.querySelectorAll(
-      'header:not([data-jss-injected]), aside:not([data-jss-injected]), [class*="sidebar" i]:not([data-jss-injected]), [id*="sidebar" i]:not([data-jss-injected]), [class*="credit" i]:not([data-jss-injected])'
+    var sources = [];
+    if (sidebarEl && !isInjected(sidebarEl)) sources.push(sidebarEl);
+
+    var queried = document.querySelectorAll(
+      'header:not([data-jss-injected]), aside:not([data-jss-injected]), [class*="sidebar" i]:not([data-jss-injected]), [id*="sidebar" i]:not([data-jss-injected]), [class*="credit" i]:not([data-jss-injected]), [id*="credit" i]:not([data-jss-injected])'
     );
+    for (var q = 0; q < queried.length; q++) {
+      if (sources.indexOf(queried[q]) === -1) sources.push(queried[q]);
+    }
+
+    // Fallback: small non-table elements in case sidebar/credit wrapper has unknown classes
+    var smallEls = document.querySelectorAll("div, span, p, li");
+    for (var s = 0; s < smallEls.length; s++) {
+      var se = smallEls[s];
+      if (isInjected(se) || isOrigHidden(se)) continue;
+      if (se.closest && se.closest('table[data-jss-cardified="1"]')) continue;
+      var st = normText(se);
+      if (st.length >= 6 && st.length <= 240 && st.indexOf("اعتبار") !== -1) {
+        if (sources.indexOf(se) === -1) sources.push(se);
+      }
+    }
+
     var patterns = [
-      /اعتبار\s+سلف\s*[:：]?\s*([0-9۰-۹][0-9۰-۹,٬\.\s]*?)\s*(ریال|تومان)?(?=\s|$)/,
-      /اعتبار\s+رستوران\s*[:：]?\s*([0-9۰-۹][0-9۰-۹,٬\.\s]*?)\s*(ریال|تومان)?(?=\s|$)/
+      /اعتبار\s+سلف\s*[:：]?\s*([0-9۰-۹][0-9۰-۹,٬\.\s]*?)\s*(ریال|ريال|تومان)?(?=\s|$)/,
+      /اعتبار\s+رستوران\s*[:：]?\s*([0-9۰-۹][0-9۰-۹,٬\.\s]*?)\s*(ریال|ريال|تومان)?(?=\s|$)/
     ];
     var labels = ["اعتبار سلف", "اعتبار رستوران"];
     for (var p = 0; p < patterns.length; p++) {
@@ -358,24 +559,56 @@
         if (isInjected(sources[i]) || isOrigHidden(sources[i])) continue;
         var m = normText(sources[i]).match(patterns[p]);
         if (m) {
-          var chip = labels[p] + ": " + m[1].replace(/\s+/g, " ").trim() + (m[2] ? " " + m[2] : "");
+          var unit = m[2] ? " " + m[2].replace("ريال", "ریال") : "";
+          var chip = labels[p] + ": " + m[1].replace(/\s+/g, " ").trim() + unit;
           if (results.indexOf(chip) === -1) results.push(chip);
           break;
         }
       }
     }
     if (results.length === 0) {
-      var genericPat = /اعتبار\s*[:：]\s*([0-9۰-۹][0-9۰-۹,٬\.\s]*?)\s*(ریال|تومان)?(?=\s|$)/;
+      var genericPat = /اعتبار\s*[:：]\s*([0-9۰-۹][0-9۰-۹,٬\.\s]*?)\s*(ریال|ريال|تومان)?(?=\s|$)/;
       for (var g = 0; g < sources.length; g++) {
         if (isInjected(sources[g]) || isOrigHidden(sources[g])) continue;
         var gm = normText(sources[g]).match(genericPat);
         if (gm) {
-          results.push("اعتبار: " + gm[1].replace(/\s+/g, " ").trim() + (gm[2] ? " " + gm[2] : ""));
+          var gUnit = gm[2] ? " " + gm[2].replace("ريال", "ریال") : "";
+          results.push("اعتبار: " + gm[1].replace(/\s+/g, " ").trim() + gUnit);
           break;
         }
       }
     }
     return results.slice(0, 2);
+  }
+
+  // P7: Display-only user summary from existing sidebar DOM BEFORE hiding it.
+  // Never log, store, or transmit personal data.
+  function findUserSummary(sidebarEl) {
+    var summary = { name: "", idLine: "" };
+    if (!sidebarEl) return summary;
+    var fullText = normText(sidebarEl);
+    var idMatch = fullText.match(/شماره\s+شناسایی\s*[:：]?\s*([0-9۰-۹A-Za-z\-]+)/);
+    if (idMatch) {
+      summary.idLine = "شماره شناسایی: " + idMatch[1].trim();
+    }
+
+    var candidates = sidebarEl.querySelectorAll("div, span, p, h2, h3, h4, strong, b");
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (isInjected(el) || isOrigHidden(el)) continue;
+      if (el.querySelector && el.querySelector("a, input, ul, ol")) continue;
+      if (el.closest && el.closest("a, button")) continue;
+      var txt = normText(el);
+      if (txt.length < 3 || txt.length > 50) continue;
+      if (txt.indexOf("اعتبار") !== -1 || txt.indexOf("شماره شناسایی") !== -1 ||
+          txt.indexOf("خروج") !== -1 || txt.indexOf("ریال") !== -1 ||
+          txt.indexOf("ريال") !== -1 || txt.indexOf("تومان") !== -1) continue;
+      if (SIDEBAR_SECTION_LABELS.indexOf(txt) !== -1) continue;
+      if (/^[0-9۰-۹,٬\.\s\-\/]+$/.test(txt)) continue;
+      summary.name = txt;
+      break;
+    }
+    return summary;
   }
 
   function matchNavLink(links, pathHints, textHints) {
@@ -415,34 +648,43 @@
   // --------------------------------------------------------------------------
   // Shell: Top App Bar, Bottom Nav, Drawer
   // --------------------------------------------------------------------------
-  function hideLegacyChrome(pageType) {
+  function hideLegacyChrome(pageType, chromeInfo) {
     if (pageType === "login") return;
+    if (chromeInfo) {
+      if (chromeInfo.sidebar && !containsMainContent(chromeInfo.sidebar)) {
+        chromeInfo.sidebar.setAttribute("data-jss-hidden-chrome", "1");
+      }
+      if (chromeInfo.headers && chromeInfo.headers.length) {
+        for (var h = 0; h < chromeInfo.headers.length; h++) {
+          if (!containsMainContent(chromeInfo.headers[h])) {
+            chromeInfo.headers[h].setAttribute("data-jss-hidden-chrome", "1");
+          }
+        }
+      }
+    }
     var headers = document.querySelectorAll("body > header:not([data-jss-injected])");
     for (var i = 0; i < headers.length; i++) {
-      headers[i].setAttribute("data-jss-hidden-chrome", "1");
+      if (!containsMainContent(headers[i])) {
+        headers[i].setAttribute("data-jss-hidden-chrome", "1");
+      }
     }
     var navs = document.querySelectorAll("nav.accordion:not([data-jss-injected]), body > nav:not([data-jss-injected])");
     for (var j = 0; j < navs.length; j++) {
-      navs[j].setAttribute("data-jss-hidden-chrome", "1");
+      if (!containsMainContent(navs[j])) {
+        navs[j].setAttribute("data-jss-hidden-chrome", "1");
+      }
     }
     var containers = findMenuContainers();
     for (var c = 0; c < containers.length; c++) {
       var el = containers[c];
       if (el.getAttribute("data-jss-hidden-chrome") === "1") continue;
+      if (containsMainContent(el)) continue;
       var tag = (el.tagName || "").toUpperCase();
       var hint = ((el.className || "") + " " + (el.id || "")).toLowerCase();
       var chromeLike = tag === "ASIDE" || tag === "NAV" || tag === "HEADER" ||
         hint.indexOf("sidebar") !== -1 || hint.indexOf("side-bar") !== -1 ||
         hint.indexOf("accordion") !== -1;
       if (!chromeLike) continue;
-      if (el.querySelector("table")) continue;
-      var inputs = el.querySelectorAll("input, select, textarea");
-      var hasFormInput = false;
-      for (var n = 0; n < inputs.length; n++) {
-        var t = (inputs[n].type || "").toLowerCase();
-        if (t !== "hidden" && t !== "submit" && t !== "button") { hasFormInput = true; break; }
-      }
-      if (hasFormInput) continue;
       var menuAnchors = 0;
       var anchors = el.querySelectorAll("a");
       for (var a = 0; a < anchors.length; a++) {
@@ -452,10 +694,64 @@
     }
   }
 
-  function buildOrUpdateTopBar(pageType) {
+  // P3 & P4: Force main authenticated content full-width, strip legacy white columns/floats
+  function normalizeAuthenticatedLayout(pageType) {
+    if (pageType === "login") return;
+    var form = document.querySelector("form");
+    if (!form) return;
+
+    var mainAnchor = form.querySelector('[id*="cphMain" i], [name*="cphMain" i], table[data-jss-cardified="1"], .empty-grid, fieldset, select, textarea');
+    if (mainAnchor && (mainAnchor.tagName === "INPUT" || mainAnchor.tagName === "SELECT" || mainAnchor.tagName === "TEXTAREA")) {
+      mainAnchor = mainAnchor.parentElement;
+    }
+    var cur = mainAnchor;
+    while (cur && cur !== form && cur !== document.body && cur !== document.documentElement) {
+      if (!isInjected(cur) && !isOrigHidden(cur) && cur.getAttribute("data-jss-hidden-chrome") !== "1") {
+        cur.setAttribute("data-jss-main-wrap", "1");
+        setInlineImportant(cur, "width", "100%");
+        setInlineImportant(cur, "max-width", "100%");
+        setInlineImportant(cur, "min-width", "0");
+        setInlineImportant(cur, "float", "none");
+        setInlineImportant(cur, "margin-right", "0");
+        setInlineImportant(cur, "margin-left", "0");
+        setInlineImportant(cur, "background-color", "transparent");
+        setInlineImportant(cur, "background-image", "none");
+      }
+      cur = cur.parentElement;
+    }
+
+    // Clear stubborn inline white backgrounds / fixed widths / floats on visible layout wrappers
+    var wrappers = form.querySelectorAll("div, main, section, article, p, span");
+    for (var i = 0; i < wrappers.length; i++) {
+      var w = wrappers[i];
+      if (isInjected(w) || isOrigHidden(w)) continue;
+      if (w.getAttribute("data-jss-hidden-chrome") === "1" ||
+          (w.closest && w.closest('[data-jss-hidden-chrome="1"]'))) continue;
+      if (w.getAttribute("data-jss-toast") === "1" ||
+          w.getAttribute("data-jss-empty-state") === "1" ||
+          w.classList.contains("jss-visually-hidden-control")) continue;
+
+      var rawStyle = (w.getAttribute("style") || "").toLowerCase();
+      if (rawStyle.indexOf("background") !== -1 || rawStyle.indexOf("float") !== -1 ||
+          rawStyle.indexOf("width") !== -1 || rawStyle.indexOf("margin") !== -1 ||
+          rawStyle.indexOf("color") !== -1) {
+        setInlineImportant(w, "background-color", "transparent");
+        setInlineImportant(w, "background-image", "none");
+        setInlineImportant(w, "float", "none");
+        if (rawStyle.indexOf("width") !== -1 || rawStyle.indexOf("float") !== -1) {
+          setInlineImportant(w, "width", "100%");
+          setInlineImportant(w, "min-width", "0");
+        }
+        setInlineImportant(w, "max-width", "100%");
+        setInlineImportant(w, "color", "#f4f7fb");
+      }
+    }
+  }
+
+  function buildOrUpdateTopBar(pageType, preCredits) {
     var existing = document.getElementById("jss-topbar");
     var titleText = detectPageTitle(pageType);
-    var credits = pageType === "login" ? [] : findCreditTexts();
+    var credits = pageType === "login" ? [] : (preCredits || findCreditTexts());
 
     if (!existing) {
       existing = createEl("header", { id: "jss-topbar", role: "banner" });
@@ -614,7 +910,7 @@
     }
   }
 
-  function buildOrUpdateDrawer(pageType) {
+  function buildOrUpdateDrawer(pageType, userSummary) {
     var backdrop = document.getElementById("jss-drawer-backdrop");
     var drawer = document.getElementById("jss-drawer");
     if (pageType === "login") {
@@ -713,13 +1009,25 @@
     var drawerBody = document.getElementById("jss-drawer-body");
     if (drawerBody) {
       var links = findMenuLinks();
-      var sig = "";
+      var uName = (userSummary && userSummary.name) ? userSummary.name : "";
+      var uId = (userSummary && userSummary.idLine) ? userSummary.idLine : "";
+      var sig = uName + "#" + uId + "::";
       for (var i = 0; i < links.length; i++) {
         sig += normText(links[i]) + "|" + (links[i].getAttribute("href") || "") + ";";
       }
       if (drawerBody.getAttribute("data-jss-menu-sig") !== sig) {
         drawerBody.setAttribute("data-jss-menu-sig", sig);
         drawerBody.textContent = "";
+        if (uName || uId) {
+          var userCard = createEl("div", { id: "jss-drawer-user", class: "jss-drawer-user" });
+          if (uName) {
+            userCard.appendChild(createEl("div", { class: "jss-drawer-user-name" }, uName));
+          }
+          if (uId) {
+            userCard.appendChild(createEl("div", { class: "jss-drawer-user-meta" }, uId));
+          }
+          drawerBody.appendChild(userCard);
+        }
         var list = createEl("div", { class: "jss-drawer-list" });
         for (var j = 0; j < links.length; j++) {
           (function (origLink) {
@@ -1743,10 +2051,22 @@
         html.classList.remove("jss-page-login");
       }
 
-      hideLegacyChrome(pageType);
-      buildOrUpdateTopBar(pageType);
+      var chromeInfo = null;
+      var credits = [];
+      var userSummary = null;
+      if (pageType !== "login") {
+        var sidebarEl = findLegacySidebar();
+        var headerEls = findLegacyHeaders(sidebarEl);
+        chromeInfo = { sidebar: sidebarEl, headers: headerEls };
+        // P6 & P7: Read display-only credit chips & user summary BEFORE hiding chrome
+        credits = findCreditTexts(sidebarEl);
+        userSummary = findUserSummary(sidebarEl);
+      }
+
+      hideLegacyChrome(pageType, chromeInfo);
+      buildOrUpdateTopBar(pageType, credits);
       buildOrUpdateBottomNav(pageType);
-      buildOrUpdateDrawer(pageType);
+      buildOrUpdateDrawer(pageType, userSummary);
 
       if (pageType === "login") {
         enhanceLoginPage();
@@ -1759,6 +2079,7 @@
       }
 
       cardifyTables(pageType);
+      normalizeAuthenticatedLayout(pageType);
       enhanceGenericElements(pageType);
     } catch (_err) {
       if (root.console && typeof root.console.warn === "function") {
@@ -1871,7 +2192,7 @@
         "[data-jss-has-select], [data-jss-day-card], [data-jss-disabled], [data-jss-checked], " +
         "[data-jss-empty-state], [data-jss-toast], [data-jss-toast-type], [data-jss-choice-row], [data-jss-header-controls], " +
         "[data-jss-captcha-box], [data-jss-captcha-img], [data-jss-login-decor], [data-jss-aria-added], " +
-        "[data-jss-orig-hidden], [data-jss-role], [data-jss-login-error], [data-jss-stagger], [data-jss-stagger-done], " +
+        "[data-jss-orig-hidden], [data-jss-role], [data-jss-login-error], [data-jss-stagger], [data-jss-stagger-done], [data-jss-main-wrap], " +
         ".jss-visually-hidden-control"
       );
       var attrsToRemove = [
@@ -1879,7 +2200,7 @@
         "data-jss-has-select", "data-jss-day-card", "data-jss-disabled", "data-jss-checked",
         "data-jss-empty-state", "data-jss-toast", "data-jss-toast-type", "data-jss-choice-row", "data-jss-header-controls",
         "data-jss-captcha-box", "data-jss-captcha-img", "data-jss-login-decor",
-        "data-jss-orig-hidden", "data-jss-role", "data-jss-login-error", "data-jss-stagger", "data-jss-stagger-done"
+        "data-jss-orig-hidden", "data-jss-role", "data-jss-login-error", "data-jss-stagger", "data-jss-stagger-done", "data-jss-main-wrap"
       ];
       for (var j = 0; j < marked.length; j++) {
         marked[j].classList.remove("jss-visually-hidden-control");
