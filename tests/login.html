@@ -4,24 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ورود — fixture</title>
-  <style>body{font-family:Tahoma,sans-serif}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px}</style>
+  <!-- Legacy Cullinan-like styling (fake): yellow page, plate photo behind the
+       form, full-width white banner, white placeholder-only inputs with
+       white-on-white placeholders, small captcha image. Mirrors Amir's
+       real-phone screenshot 2026-12-31. Fake data only. -->
+  <style>
+    body{font-family:Tahoma,sans-serif;background:#f5b301;margin:0}
+    .legacy-login-wrap{
+      background-color:#f5b301;
+      background-image:radial-gradient(circle at 50% 62%, #ffffff 0 118px, #e8e8e8 119px 132px, transparent 133px);
+      padding:10px;
+    }
+    .legacy-banner img{width:100%;display:block;background:#ffffff}
+    .legacy-login-wrap input[type="text"],
+    .legacy-login-wrap input[type="password"]{
+      display:block;width:86%;margin:8px auto;padding:14px;border:0;border-radius:14px;
+      background:#ffffff !important;color:#ffffff !important;font-size:14px;text-align:center;
+    }
+    .legacy-login-wrap input::placeholder{color:#ffffff !important;opacity:1}
+    .legacy-captcha{text-align:center}
+    .legacy-captcha img{width:92px;height:auto;background:#ffffff}
+    .legacy-login-wrap button{display:block;width:92%;margin:10px auto;padding:14px}
+    .legacy-login-wrap a{display:block;text-align:center}
+  </style>
   <link rel="stylesheet" href="../src/skin.css">
 </head>
 <body>
-  <header>سامانه تغذیه دانشگاه جهرم</header>
   <form id="form1" method="post" action="#">
     <input type="hidden" name="__VIEWSTATE" value="FAKE">
-    <label>نام کاربری <input name="ctl00$cphMain$txtUserName" autocomplete="username"></label><br>
-    <label>رمز عبور <input type="password" name="ctl00$cphMain$txtPassword" autocomplete="current-password"></label><br>
-    <div>[تصویر کد امنیتی — ساختگی]</div>
-    <label>کد امنیتی <input name="ctl00$cphMain$txtCaptcha" inputmode="numeric"></label><br>
-    <button type="submit" name="ctl00$cphMain$btnLogin">ورود</button>
-    <a href="#">بازیابی رمز عبور</a>
+    <div class="legacy-login-wrap">
+      <div class="legacy-banner">
+        <img alt="سامانه تغذیه کالینان — دانشگاه جهرم (بنر ساختگی)"
+             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='180'%3E%3Crect width='640' height='180' fill='%23ffffff'/%3E%3Ctext x='320' y='82' font-size='30' text-anchor='middle' fill='%23333'%3ECULLINAN AUTOMATION%3C/text%3E%3Ctext x='320' y='128' font-size='24' text-anchor='middle' fill='%23666'%3EJahrom University (fake banner)%3C/text%3E%3C/svg%3E">
+      </div>
+      <input type="text" name="ctl00$cphMain$txtUserName" autocomplete="username" placeholder="نام کاربری">
+      <input type="password" name="ctl00$cphMain$txtPassword" autocomplete="current-password" placeholder="گذرواژه">
+      <div class="legacy-captcha">
+        <a href="#" id="fake-captcha-refresh" title="تصویر جدید">
+          <img id="ctl00_cphMain_imgCaptcha" alt="کد امنیتی"
+               src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='44'%3E%3Crect width='120' height='44' fill='%23f2f2f2'/%3E%3Ctext x='60' y='31' font-size='26' letter-spacing='4' text-anchor='middle' fill='%23333'%3E1234%3C/text%3E%3C/svg%3E">
+        </a>
+      </div>
+      <input type="text" name="ctl00$cphMain$txtCaptcha" inputmode="numeric" placeholder="کد امنیتی">
+      <button type="submit" name="ctl00$cphMain$btnLogin">ورود</button>
+      <button type="submit" name="ctl00$cphMain$btnSso">ورود از پنجره خدمات هوشمند دانشگاهی</button>
+      <a href="#">بازیابی گذرواژه</a>
+    </div>
   </form>
   <script>
     document.getElementById("form1").addEventListener("submit", function (e) {
       e.preventDefault();
       window.__LAST_LOGIN_SUBMIT__ = true;
+    });
+    document.getElementById("fake-captcha-refresh").addEventListener("click", function (e) {
+      e.preventDefault();
+      window.__CAPTCHA_REFRESH_CLICKED__ = true;
     });
   </script>
   <script src="../src/skin.js"></script>

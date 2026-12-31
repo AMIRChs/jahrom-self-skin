@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.1.1)
+   Jahrom University Self-Service Mobile Skin (v0.1.2)
    Pure client-side, zero-network, WebForms-safe, idempotent & reversible.
    Never reads password, captcha, or Plain-named fields.
    Never logs, stores, or transmits personal data, balances, or IDs.
@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.1.1";
+  var VERSION = "0.1.2";
   var STORAGE_ENABLED = "jss_v01_enabled";
   var STORAGE_REDUCE = "jss_v01_reduce_effects";
 
@@ -690,17 +690,187 @@
 
   // --------------------------------------------------------------------------
   // Login Page Enhancement (never reads password or captcha values)
+  // v0.1.2, from Amir's real-phone screenshot: legacy white banner, yellow
+  // background + plate photo, white-on-white placeholder-only inputs and a
+  // small captcha survived the generic styling. Clean those up here.
   // --------------------------------------------------------------------------
+  function saveInlineStyle(el) {
+    if (!el.getAttribute("data-jss-inline-styled")) {
+      el.setAttribute("data-jss-saved-style", el.getAttribute("style") || "");
+      el.setAttribute("data-jss-inline-styled", "1");
+    }
+  }
+
+  function setInlineImportant(el, prop, value) {
+    saveInlineStyle(el);
+    try { el.style.setProperty(prop, value, "important"); } catch (_e) { /* fail soft */ }
+  }
+
+  function inputHint(el) {
+    return ((el.getAttribute("name") || "") + " " + (el.id || "") + " " +
+      (el.getAttribute("placeholder") || "") + " " +
+      (el.getAttribute("autocomplete") || "")).toLowerCase();
+  }
+
+  function findLoginInputs(form) {
+    var inputs = form.querySelectorAll("input");
+    var out = { username: null, password: null, captcha: null, text: [] };
+    var i, el, type, hint;
+    for (i = 0; i < inputs.length; i++) {
+      el = inputs[i];
+      if (isInjected(el)) continue;
+      type = (el.type || "text").toLowerCase();
+      if (type === "hidden" || type === "submit" || type === "button" ||
+          type === "checkbox" || type === "radio" || type === "image") continue;
+      hint = inputHint(el);
+      if (type === "password" && !out.password) { out.password = el; continue; }
+      out.text.push(el);
+      if (!out.captcha && (hint.indexOf("captcha") !== -1 ||
+          hint.indexOf("security") !== -1 || hint.indexOf("کد امنیتی") !== -1 ||
+          hint.indexOf("کد") !== -1)) {
+        out.captcha = el;
+      } else if (!out.username && (hint.indexOf("user") !== -1 ||
+          hint.indexOf("نام کاربری") !== -1 || type === "email")) {
+        out.username = el;
+      }
+    }
+    // Fallbacks by position: first text field is username; a text field
+    // after the password field is the captcha code field.
+    if (!out.username && out.text.length) out.username = out.text[0];
+    if (!out.captcha && out.password) {
+      var seenPassword = false;
+      for (i = 0; i < inputs.length; i++) {
+        if (inputs[i] === out.password) { seenPassword = true; continue; }
+        if (seenPassword && out.text.indexOf(inputs[i]) !== -1 &&
+            inputs[i] !== out.username) {
+          out.captcha = inputs[i];
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  function findCaptchaImage(form, captchaInput) {
+    var imgs = document.querySelectorAll("img");
+    var all = document.querySelectorAll("*");
+    function domIndex(el) {
+      for (var k = 0; k < all.length; k++) if (all[k] === el) return k;
+      return -1;
+    }
+    var captchaIdx = captchaInput ? domIndex(captchaInput) : -1;
+    var best = null, bestScore = -Infinity;
+    for (var j = 0; j < imgs.length; j++) {
+      var img = imgs[j];
+      if (isInjected(img)) continue;
+      var hint = ((img.getAttribute("src") || "") + " " + (img.id || "") + " " +
+        (img.getAttribute("alt") || "") + " " + (img.className || "")).toLowerCase();
+      var score = 0;
+      if (hint.indexOf("captcha") !== -1) score += 100;
+      if (hint.indexOf("security") !== -1 || hint.indexOf("کد") !== -1) score += 60;
+      if (hint.indexOf("banner") !== -1 || hint.indexOf("logo") !== -1 ||
+          hint.indexOf("header") !== -1) score -= 80;
+      // Rendered/natural size: captcha is small, banner is wide.
+      var w = img.naturalWidth || img.width || 0;
+      var renderedW = img.getBoundingClientRect ? img.getBoundingClientRect().width : 0;
+      if ((w && w <= 320) || (renderedW && renderedW <= 280)) score += 25;
+      if (w >= 480 || renderedW >= 320) score -= 60;
+      // Proximity to the captcha input in DOM order.
+      if (captchaIdx !== -1) {
+        var dist = Math.abs(domIndex(img) - captchaIdx);
+        score += Math.max(0, 40 - dist);
+        if (domIndex(img) < captchaIdx) score += 5; // image above its input
+      }
+      if (form.contains(img)) score += 10;
+      if (score > bestScore) { bestScore = score; best = img; }
+    }
+    // Only trust a clearly captcha-like / near-input image; never guess-hide
+    // a lone image that might be the captcha.
+    return bestScore > 0 ? best : null;
+  }
+
+  var captchaMovedFrom = null; // {node, parent, next} for toggle-off restore
+
   function enhanceLoginPage() {
     var form = document.querySelector("form");
     if (!form) return;
-    // Locate captcha image or placeholder container without reading captcha input value
-    var captchaImg = form.querySelector('img[src*="captcha" i], img[id*="captcha" i], img[alt*="کد" i], img[alt*="امنیتی" i]');
-    if (captchaImg && captchaImg.parentElement && !isInjected(captchaImg.parentElement)) {
-      captchaImg.parentElement.setAttribute("data-jss-captcha-box", "1");
+    setInlineImportant(form, "background-color", "#111822");
+    setInlineImportant(form, "background-image",
+      "linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04))");
+    var fields = findLoginInputs(form);
+    var captchaImg = findCaptchaImage(form, fields.captcha);
+
+    // 1) Hide decorative/banner images (all except the captcha) and any
+    //    now-empty wrapper that held only decoration.
+    var imgs = document.querySelectorAll("img");
+    var i, img;
+    for (i = 0; i < imgs.length; i++) {
+      img = imgs[i];
+      if (isInjected(img) || img === captchaImg) continue;
+      img.setAttribute("data-jss-login-decor", "1");
+      var wrap = img.parentElement;
+      while (wrap && wrap !== form && wrap !== document.body &&
+             !wrap.querySelector("input, select, textarea, button") &&
+             !normText(wrap) &&
+             !(captchaImg && wrap.contains(captchaImg))) {
+        wrap.setAttribute("data-jss-login-decor", "1");
+        wrap = wrap.parentElement;
+      }
+    }
+
+    // 2) Strip legacy backgrounds (yellow + plate photo) from containers.
+    //    Inline !important beats legacy stylesheet/inline rules; the
+    //    original style attribute is saved and restored on toggle-off.
+    var containers = form.querySelectorAll("div, section, table, tbody, tr, td, th, span, p");
+    for (i = 0; i < containers.length; i++) {
+      var c = containers[i];
+      if (isInjected(c)) continue;
+      setInlineImportant(c, "background-image", "none");
+      setInlineImportant(c, "background-color", "transparent");
+      setInlineImportant(c, "box-shadow", "none");
+      setInlineImportant(c, "padding", "0");
+      setInlineImportant(c, "margin", "0");
+      setInlineImportant(c, "float", "none");
+      setInlineImportant(c, "max-width", "100%");
+    }
+
+    // 3) Captcha image: mark, enlarge via CSS, move directly above its
+    //    input (moving the original node keeps click-to-refresh handlers).
+    if (captchaImg) {
+      captchaImg.setAttribute("data-jss-captcha-img", "1");
+      captchaImg.removeAttribute("data-jss-login-decor");
+      var node = captchaImg;
+      var parent = captchaImg.parentElement;
+      if (parent && parent !== form && !parent.querySelector("input, select, textarea") &&
+          !normText(parent)) {
+        node = parent; // wrapper/link/button around only the image
+        if (parent.tagName !== "A" && parent.tagName !== "BUTTON") {
+          parent.setAttribute("data-jss-captcha-box", "1");
+        }
+      }
+      if (fields.captcha && fields.captcha.parentElement &&
+          node !== fields.captcha && !node.contains(fields.captcha)) {
+        var before = fields.captcha;
+        // Keep an existing label for the captcha input above the image? No:
+        // image first, then label+input. Insert right before the input;
+        // the injected label (step 5) lands between image and input.
+        if (before.previousElementSibling !== node &&
+            !(node.parentElement === before.parentElement &&
+              node.nextElementSibling === before)) {
+          if (!captchaMovedFrom && node.parentElement) {
+            captchaMovedFrom = {
+              node: node,
+              parent: node.parentElement,
+              next: node.nextSibling
+            };
+          }
+          before.parentElement.insertBefore(node, before);
+        }
+      }
     } else {
+      // Fallback: text placeholder container mentioning the security code.
       var divs = form.querySelectorAll("div");
-      for (var i = 0; i < divs.length; i++) {
+      for (i = 0; i < divs.length; i++) {
         if (isInjected(divs[i])) continue;
         var txt = normText(divs[i]);
         if (txt.indexOf("کد امنیتی") !== -1 && !divs[i].querySelector("input")) {
@@ -708,6 +878,61 @@
           break;
         }
       }
+    }
+
+    // 4) Dark readable inputs (inline !important; placeholder via CSS).
+    var styled = [fields.username, fields.password, fields.captcha];
+    for (i = 0; i < fields.text.length; i++) {
+      if (styled.indexOf(fields.text[i]) === -1) styled.push(fields.text[i]);
+    }
+    for (i = 0; i < styled.length; i++) {
+      var input = styled[i];
+      if (!input) continue;
+      setInlineImportant(input, "display", "block");
+      setInlineImportant(input, "width", "100%");
+      setInlineImportant(input, "max-width", "100%");
+      setInlineImportant(input, "min-height", "52px");
+      setInlineImportant(input, "margin-inline", "0");
+      setInlineImportant(input, "padding", "12px 14px");
+      setInlineImportant(input, "border", "1px solid rgba(255,255,255,0.18)");
+      setInlineImportant(input, "border-radius", "12px");
+      setInlineImportant(input, "background-color", "#0f1620");
+      setInlineImportant(input, "background-image", "none");
+      setInlineImportant(input, "color", "#f3f6f9");
+      setInlineImportant(input, "-webkit-text-fill-color", "#f3f6f9");
+      setInlineImportant(input, "caret-color", "#2dd4bf");
+      setInlineImportant(input, "font-size", "16px");
+      setInlineImportant(input, "text-align", "start");
+      setInlineImportant(input, "box-shadow", "none");
+      setInlineImportant(input, "box-sizing", "border-box");
+    }
+
+    // 5) Visible labels for placeholder-only fields + aria-label.
+    var labelSpecs = [
+      { el: fields.username, key: "username", fallback: "نام کاربری" },
+      { el: fields.password, key: "password", fallback: "گذرواژه" },
+      { el: fields.captcha, key: "captcha", fallback: "کد امنیتی" }
+    ];
+    for (i = 0; i < labelSpecs.length; i++) {
+      var spec = labelSpecs[i];
+      if (!spec.el || !spec.el.parentElement) continue;
+      var labelText = (spec.el.getAttribute("placeholder") || "").trim() || spec.fallback;
+      if (!spec.el.getAttribute("aria-label")) {
+        spec.el.setAttribute("aria-label", labelText);
+        spec.el.setAttribute("data-jss-aria-added", "1");
+      }
+      var hasLabel = !!(spec.el.id &&
+        form.querySelector('label[for="' + spec.el.id + '"]')) ||
+        !!(spec.el.closest && spec.el.closest("label") &&
+           normText(spec.el.closest("label")));
+      if (hasLabel) continue;
+      if (form.querySelector('[data-jss-label-for="' + spec.key + '"]')) continue;
+      var lab = createEl("div", {
+        class: "jss-login-label",
+        "data-jss-label-for": spec.key,
+        "aria-hidden": "true"
+      }, labelText);
+      spec.el.parentElement.insertBefore(lab, spec.el);
     }
   }
 
@@ -1345,19 +1570,43 @@
         "[data-jss-hidden-chrome], [data-jss-cardified], [data-jss-label], [data-jss-col], " +
         "[data-jss-has-select], [data-jss-day-card], [data-jss-disabled], [data-jss-checked], " +
         "[data-jss-empty-state], [data-jss-toast], [data-jss-toast-type], [data-jss-choice-row], [data-jss-header-controls], " +
-        "[data-jss-captcha-box], .jss-visually-hidden-control"
+        "[data-jss-captcha-box], [data-jss-captcha-img], [data-jss-login-decor], [data-jss-aria-added], .jss-visually-hidden-control"
       );
       var attrsToRemove = [
         "data-jss-hidden-chrome", "data-jss-cardified", "data-jss-label", "data-jss-col",
         "data-jss-has-select", "data-jss-day-card", "data-jss-disabled", "data-jss-checked",
         "data-jss-empty-state", "data-jss-toast", "data-jss-toast-type", "data-jss-choice-row", "data-jss-header-controls",
-        "data-jss-captcha-box"
+        "data-jss-captcha-box", "data-jss-captcha-img", "data-jss-login-decor"
       ];
       for (var j = 0; j < marked.length; j++) {
         marked[j].classList.remove("jss-visually-hidden-control");
+        if (marked[j].getAttribute("data-jss-aria-added")) {
+          marked[j].removeAttribute("aria-label");
+          marked[j].removeAttribute("data-jss-aria-added");
+        }
         for (var a = 0; a < attrsToRemove.length; a++) {
           marked[j].removeAttribute(attrsToRemove[a]);
         }
+      }
+
+      // Move the captcha image/wrapper back to its original place.
+      if (captchaMovedFrom && captchaMovedFrom.parent &&
+          captchaMovedFrom.node) {
+        try {
+          captchaMovedFrom.parent.insertBefore(
+            captchaMovedFrom.node, captchaMovedFrom.next);
+        } catch (_e2) { /* original parent may be gone after postback */ }
+        captchaMovedFrom = null;
+      }
+
+      // Restore original inline styles saved by login cleanup.
+      var styledEls = document.querySelectorAll("[data-jss-inline-styled]");
+      for (var s2 = 0; s2 < styledEls.length; s2++) {
+        var saved = styledEls[s2].getAttribute("data-jss-saved-style") || "";
+        if (saved) styledEls[s2].setAttribute("style", saved);
+        else styledEls[s2].removeAttribute("style");
+        styledEls[s2].removeAttribute("data-jss-saved-style");
+        styledEls[s2].removeAttribute("data-jss-inline-styled");
       }
 
       showReopenPill();

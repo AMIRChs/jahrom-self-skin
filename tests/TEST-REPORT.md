@@ -44,3 +44,24 @@
 - Bookmarklet decodes to parseable JS (node --check) but is ~114 KB:
   impractical for Android bookmark URL limits; userscript is the route.
 - Still NOT tested on the real site or Galaxy A34.
+
+## v0.1.2 login cleanup (2026-12-31, real-device screenshot driven)
+
+- `tests/login.html` rewritten to mirror the live legacy login (white banner,
+  yellow background + plate, white-on-white placeholder-only inputs, small
+  captcha, SSO + recovery) with fake data only.
+- Headless Chromium (390x844, deviceScaleFactor 2) CDP harness, 41 checks,
+  all PASS: banner hidden, container backgrounds stripped, inputs dark
+  (#0f1620) with light text and muted visible placeholders, 16px/52px/full
+  width, 3 injected labels + aria-labels, captcha image 220px white-backed
+  directly above its input, click-to-refresh preserved, buttons full width,
+  recovery link visible, no horizontal overflow, idempotent re-apply,
+  toggle-off restores legacy banner/backgrounds/input styles/captcha
+  position, re-enable works, weekly fixture still OK (7 day cards, RTL meal
+  order, bottom nav + sticky save, no overflow), zero console
+  errors/exceptions.
+- Screenshot: `preview-login-v0.1.2.png` (workspace root of the project,
+  eyeballed: clean dark card, no banner/yellow/plate).
+- `node tools/build.js` byte-reproducible; `node --check` passes on
+  `src/skin.js` and `dist/jahrom-self-skin.user.js`; no network APIs and no
+  credential/captcha value reads added.

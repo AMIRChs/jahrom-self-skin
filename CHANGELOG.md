@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 — 2026-12-31 (login cleanup from real-device test)
+
+- Login page, based on Amir's Galaxy A34 screenshot of the live site: hide the legacy white Cullinan/Jahrom banner and other decorative images (everything except the captcha), strip the legacy yellow background and plate photo from login containers, and keep a clean dark card under the existing top bar.
+- Username/password/captcha inputs are now dark with light text, visible muted placeholders, clear border/focus, full width, 52px minimum height and 16px font (no focus zoom); visible Persian labels are added above placeholder-only fields (plus `aria-label`).
+- Captcha image is identified robustly (src/id/alt hints, small size, DOM proximity to the code input — its value is never read), enlarged to ~220px on a white backing, centered directly above the captcha input, with click-to-refresh preserved.
+- Legacy login layout tables stack as blocks; login/SSO buttons stay full width and the password-recovery link stays visible; no horizontal overflow.
+- Toggle-off restores saved inline styles, markers, `aria-label`s and the captcha node's original position. No network calls added; credentials/captcha are never read.
+- Test fixture `tests/login.html` now mirrors the real legacy login (banner, yellow/plate background, white-on-white placeholders, small captcha) with fake data only.
+
 ## 0.1.1 — 2026-12-31 (audit fixes on returned v0.1.0)
 
 - Page detection: exact verified paths now win over structural fingerprints (basket-sell / daily-sale pages contain a صبحانه/ناهار/شام select and were mis-detected as weekly reservation).

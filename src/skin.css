@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jahrom University Self-Service Mobile Skin (v0.1.1)
+   Jahrom University Self-Service Mobile Skin (v0.1.2)
    Scoped strictly under html.jss-active for instant, reversible toggle-off.
    No external fonts, no CDN, no network requests.
    Inspired by Open Props token structure, Modern CSS Reset (scoped),
@@ -608,16 +608,144 @@ html.jss-active input[type="button"] {
 }
 
 /* ==========================================================================
-   Login Page
+   Login Page (v0.1.2: cleanup from real-device screenshot — legacy yellow
+   background + plate photo, full-width white banner, white-on-white
+   placeholder-only inputs, small captcha)
    ========================================================================== */
 html.jss-active.jss-page-login form {
   margin-block-start: var(--jss-space-3);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+  max-width: 440px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04)) !important;
   border: 1px solid var(--jss-border);
   border-radius: var(--jss-radius-lg);
   padding: var(--jss-space-4);
+  overflow: hidden;
 }
 
+/* Strip legacy yellow background / plate photo from every login container.
+   Inputs, buttons, links and the captcha image keep their own styling. */
+html.jss-active.jss-page-login body > div:not([data-jss-injected]),
+html.jss-active.jss-page-login body > section:not([data-jss-injected]),
+html.jss-active.jss-page-login body > header:not([data-jss-injected]),
+html.jss-active.jss-page-login body > footer:not([data-jss-injected]),
+html.jss-active.jss-page-login form div:not([data-jss-injected]),
+html.jss-active.jss-page-login form section:not([data-jss-injected]),
+html.jss-active.jss-page-login form table,
+html.jss-active.jss-page-login form tbody,
+html.jss-active.jss-page-login form tr,
+html.jss-active.jss-page-login form td,
+html.jss-active.jss-page-login form th,
+html.jss-active.jss-page-login form span:not([data-jss-injected]),
+html.jss-active.jss-page-login form p {
+  background-image: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  max-width: 100% !important;
+}
+
+/* Legacy layout tables stack as plain blocks. */
+html.jss-active.jss-page-login form table,
+html.jss-active.jss-page-login form tbody,
+html.jss-active.jss-page-login form tr,
+html.jss-active.jss-page-login form td,
+html.jss-active.jss-page-login form th {
+  display: block !important;
+  width: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  float: none !important;
+}
+
+html.jss-active.jss-page-login form > *,
+html.jss-active.jss-page-login form div:not([data-jss-injected]) {
+  float: none !important;
+  width: auto;
+  max-width: 100% !important;
+}
+
+/* Decorative/banner images identified by JS (everything except captcha). */
+html.jss-active.jss-page-login [data-jss-login-decor="1"] {
+  display: none !important;
+}
+
+html.jss-active.jss-page-login form h1,
+html.jss-active.jss-page-login form h2,
+html.jss-active.jss-page-login form h3 {
+  color: var(--jss-text) !important;
+  text-align: center;
+}
+
+html.jss-active.jss-page-login form label {
+  color: var(--jss-muted) !important;
+}
+
+/* Injected field labels (placeholder-only legacy inputs). */
+html.jss-active.jss-page-login .jss-login-label {
+  display: block;
+  margin-block: var(--jss-space-2) 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--jss-muted);
+  text-align: start;
+}
+
+/* Dark, readable inputs — stronger than legacy white-on-white rules. */
+html.jss-active.jss-page-login body form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]) {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 52px !important;
+  margin-inline: 0 !important;
+  padding: 12px 14px !important;
+  border-radius: var(--jss-radius-sm) !important;
+  border: 1px solid var(--jss-border-strong) !important;
+  background: #0f1620 !important;
+  background-color: #0f1620 !important;
+  background-image: none !important;
+  color: var(--jss-text) !important;
+  -webkit-text-fill-color: var(--jss-text) !important;
+  caret-color: var(--jss-accent) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+  text-align: start !important;
+  box-shadow: none !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+html.jss-active.jss-page-login body form input::placeholder {
+  color: #8fa0b3 !important;
+  -webkit-text-fill-color: #8fa0b3 !important;
+  opacity: 1 !important;
+}
+html.jss-active.jss-page-login body form input::-webkit-input-placeholder {
+  color: #8fa0b3 !important;
+  -webkit-text-fill-color: #8fa0b3 !important;
+  opacity: 1 !important;
+}
+html.jss-active.jss-page-login body form input::-moz-placeholder {
+  color: #8fa0b3 !important;
+  opacity: 1 !important;
+}
+html.jss-active.jss-page-login body form input:-ms-input-placeholder {
+  color: #8fa0b3 !important;
+  opacity: 1 !important;
+}
+
+html.jss-active.jss-page-login body form input:focus {
+  border-color: var(--jss-accent) !important;
+  outline: 2px solid rgba(45, 212, 191, 0.45) !important;
+  outline-offset: 1px !important;
+}
+
+html.jss-active.jss-page-login body form input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0f1620 inset !important;
+  -webkit-text-fill-color: var(--jss-text) !important;
+  caret-color: var(--jss-accent) !important;
+}
+
+/* Captcha: big, light-backed, centered, directly above its input. */
 html.jss-active.jss-page-login [data-jss-captcha-box="1"] {
   display: flex;
   flex-direction: column;
@@ -625,27 +753,53 @@ html.jss-active.jss-page-login [data-jss-captcha-box="1"] {
   justify-content: center;
   gap: var(--jss-space-2);
   width: 100%;
-  min-height: 76px;
-  padding: var(--jss-space-3);
-  border-radius: var(--jss-radius-md);
-  border: 1px dashed var(--jss-border-strong);
-  background: rgba(255, 255, 255, 0.09);
+  padding: var(--jss-space-2) 0 0;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
   color: var(--jss-text);
-  font-size: 16px;
-  font-weight: 600;
   text-align: center;
 }
 
-html.jss-active.jss-page-login [data-jss-captcha-box="1"] img {
-  min-height: 64px;
-  width: auto;
-  max-width: 100%;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 4px;
+html.jss-active.jss-page-login img[data-jss-captcha-img="1"] {
+  display: block !important;
+  width: min(220px, 82vw) !important;
+  min-width: min(180px, 82vw) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin-inline: auto !important;
+  padding: 8px !important;
+  border-radius: var(--jss-radius-sm) !important;
+  border: 1px solid var(--jss-border-strong) !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  object-fit: contain;
 }
 
-html.jss-active.jss-page-login form a {
+html.jss-active.jss-page-login a:has(> img[data-jss-captcha-img="1"]),
+html.jss-active.jss-page-login button:has(> img[data-jss-captcha-img="1"]) {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-height: 48px;
+  margin-inline: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  cursor: pointer;
+}
+
+html.jss-active.jss-page-login form button:not([data-jss-injected-btn="1"]),
+html.jss-active.jss-page-login form input[type="submit"],
+html.jss-active.jss-page-login form input[type="button"] {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 52px !important;
+  margin-inline: 0 !important;
+}
+
+html.jss-active.jss-page-login form a:not(:has(> img[data-jss-captcha-img="1"])) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -653,7 +807,8 @@ html.jss-active.jss-page-login form a {
   width: 100%;
   border-radius: var(--jss-radius-sm);
   border: 1px solid var(--jss-border);
-  background: var(--jss-surface);
+  background: var(--jss-surface) !important;
+  background-image: none !important;
   color: var(--jss-text);
   font-weight: 600;
 }
