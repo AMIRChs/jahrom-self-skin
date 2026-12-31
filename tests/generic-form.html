@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>فرم عمومی — fixture</title>
+  <style>body{font-family:Tahoma,sans-serif}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px}</style>
+  <link rel="stylesheet" href="../src/skin.css">
+</head>
+<body>
+  <header>اعتبار: ۰۰۰ تومان <a href="javascript:__doPostBack('ctl00$logout','')">خروج</a></header>
+  <nav class="accordion">
+    <a href="/Reservation/Reservation.aspx">رزرو و خرید هفتگی غذا</a>
+    <a href="/ePay/ePay_Payment.aspx">افزایش اعتبار اینترنتی</a>
+    <a href="/Survey/Survey_Answer.aspx">پاسخ به نظرسنجی</a>
+  </nav>
+  <form id="form1" method="post" action="#">
+    <label>مبلغ <input name="ctl00$cphMain$txtAmount" inputmode="numeric"></label><br>
+    <label>درگاه <select name="ctl00$cphMain$ddlGateway"><option>درگاه نمونه</option></select></label><br>
+    <fieldset>
+      <legend>پرسش نظرسنجی نمونه</legend>
+      <label><input type="radio" name="ctl00$cphMain$q1" value="1"> خوب</label>
+      <label><input type="radio" name="ctl00$cphMain$q1" value="2"> متوسط</label>
+    </fieldset>
+    <label>توضیح <textarea name="ctl00$cphMain$txtNote"></textarea></label><br>
+    <button type="submit" name="ctl00$cphMain$btnSubmit">ثبت</button>
+  </form>
+  <div class="toast">توجه ! پیام نمونه بالای نوار پایین</div>
+  <script src="../src/skin.js"></script>
+</body>
+</html>

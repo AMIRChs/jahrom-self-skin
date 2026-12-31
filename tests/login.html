@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ورود — fixture</title>
+  <style>body{font-family:Tahoma,sans-serif}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px}</style>
+  <link rel="stylesheet" href="../src/skin.css">
+</head>
+<body>
+  <header>سامانه تغذیه دانشگاه جهرم</header>
+  <form id="form1" method="post" action="#">
+    <input type="hidden" name="__VIEWSTATE" value="FAKE">
+    <label>نام کاربری <input name="ctl00$cphMain$txtUserName" autocomplete="username"></label><br>
+    <label>رمز عبور <input type="password" name="ctl00$cphMain$txtPassword" autocomplete="current-password"></label><br>
+    <div>[تصویر کد امنیتی — ساختگی]</div>
+    <label>کد امنیتی <input name="ctl00$cphMain$txtCaptcha" inputmode="numeric"></label><br>
+    <button type="submit" name="ctl00$cphMain$btnLogin">ورود</button>
+    <a href="#">بازیابی رمز عبور</a>
+  </form>
+  <script>
+    document.getElementById("form1").addEventListener("submit", function (e) {
+      e.preventDefault();
+      window.__LAST_LOGIN_SUBMIT__ = true;
+    });
+  </script>
+  <script src="../src/skin.js"></script>
+</body>
+</html>

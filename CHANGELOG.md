@@ -1,0 +1,34 @@
+# Changelog
+
+## 0.1.1 — 2026-12-31 (audit fixes on returned v0.1.0)
+
+- Page detection: exact verified paths now win over structural fingerprints (basket-sell / daily-sale pages contain a صبحانه/ناهار/شام select and were mis-detected as weekly reservation).
+- Week switcher (button pattern): injected prev/next buttons no longer match their own aria-labels (dead self-click); original week/meal controls are hidden visually while remaining submittable.
+- Legacy chrome: sidebar-like `<div>` containers holding the live menu are hidden; menu-link discovery falls back to known-path anchors anywhere in the DOM.
+- Credit chips: digit-anchored parsing (اعتبار سلف/رستوران + amount) — greedy text match previously swallowed following labels and produced no chips; content top padding grows when chips are present.
+- Whole-card tap no longer toggles the checkbox after the skin is switched off.
+- Header controls (select-all checkbox in `<thead>`) stay visible/reachable instead of being hidden with the header row.
+- Toast detection falls back to known Cullinan message text when the toast class is unknown.
+- Logout/postback links call the site's own `__doPostBack` with the exact parsed target.
+- MutationObserver ignores mutations consisting only of injected nodes.
+- Added `tools/build.js` to rebuild `dist/` from `src/` repeatably.
+- GitHub packaging: install page (GitHub Pages), userscript `@homepageURL`/`@updateURL`/`@downloadURL` for auto-update, and a tiny bookmarklet loader (`dist/bookmarklet-loader.txt`, jsDelivr) replacing the ~114 KB inline bookmarklet.
+
+## 0.1.0 — 2026-12-31
+
+### Added
+- **Scoped dark minimal slightly glassy RTL mobile skin** (`src/skin.css`, `src/skin.js`) tailored for Jahrom University self-service (`https://self.jahromu.ac.ir/`, Cullinan ASP.NET WebForms 8.11.4.1).
+- **Shell:** Fixed top app bar with dynamic page title, display-only credit chips read from existing header/sidebar DOM, instant skin on/off toggle (no reload), fixed safe-area-aware bottom navigation (`رزرو`, `روزفروش/سبد`, `اعتبار/پرداخت`, `بیشتر`), slide-in drawer mirroring live accordion menu links, reduce-effects toggle, and original `__doPostBack` logout trigger.
+- **Login page:** Centered dark card layout with large captcha container and full-width login controls; zero reading of password or captcha fields.
+- **Weekly reservation page:** RTL meal segmented control (`صبحانه` rightmost, `ناهار`, `شام`) driving the site's native selector/tabs, week switcher driving the site's native week control, CSS-based 7-day cardification preserving original DOM `<input>`/`<select>` nodes and disabled states, whole-card tap on enabled rows, and sticky save bar mirroring the site's dynamic save label and disabled state.
+- **Generic pages & WebForms safety:** Header-mapped table-to-card transformation, visible empty-grid states, full-width tappable radio/checkbox rows (surveys), lifted toasts above bottom nav + sticky save bar, debounced idempotent `MutationObserver` for UpdatePanel partial postbacks, and fail-soft error wrapping.
+- **Distribution:** Self-contained userscript (`dist/jahrom-self-skin.user.js`), inline single-URL bookmarklet (`dist/bookmarklet.txt`), Persian install guide (`install/README-FA.md`), fake test fixtures (`tests/*.html`), and test report (`tests/TEST-REPORT.md`).
+
+### Known Unknowns (to verify on real site / Galaxy A34)
+- Exact server-generated DOM IDs and CSS classes on live Cullinan 8.11.4.1 pages (selectors rely primarily on structure, Persian labels, and `name` substrings).
+- Live CSP header policy (skin uses inline `<style>` and inline JS only, zero external network requests).
+- Live `<meta name="viewport">` behavior on all 12 pages.
+- Real meal tab DOM structure when `شام` appears after the reservation table in DOM order.
+- Real enabled `<select>` option sets on open reservation weeks, survey question forms, daily-sale/food-basket active offer rows, and forgot-receipt result blocks.
+- Exact live toast DOM class names and inline styles (e.g. inline `style="bottom:..."` specificity if present on Cullinan toasts).
+- Session-timeout redirect/modal behavior.

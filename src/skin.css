@@ -1,0 +1,941 @@
+/* ==========================================================================
+   Jahrom University Self-Service Mobile Skin (v0.1.1)
+   Scoped strictly under html.jss-active for instant, reversible toggle-off.
+   No external fonts, no CDN, no network requests.
+   Inspired by Open Props token structure, Modern CSS Reset (scoped),
+   Pico semantic form styling, and Bootstrap responsive card patterns.
+   ========================================================================== */
+
+/* Re-enable pill shown only when skin is toggled OFF */
+#jss-reopen-pill {
+  position: fixed;
+  inset-block-end: 16px;
+  inset-inline-end: 16px;
+  z-index: 2147483000;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  background: #0f1720;
+  color: #f3f6f9;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#jss-reopen-pill:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Design Tokens (scoped to html.jss-active)
+   ========================================================================== */
+html.jss-active {
+  --jss-bg: #0b0f14;
+  --jss-bg-elevated: #111822;
+  --jss-surface: rgba(255, 255, 255, 0.06);
+  --jss-surface-strong: rgba(255, 255, 255, 0.10);
+  --jss-surface-disabled: rgba(255, 255, 255, 0.03);
+  --jss-border: rgba(255, 255, 255, 0.10);
+  --jss-border-strong: rgba(255, 255, 255, 0.18);
+  --jss-text: #f3f6f9;
+  --jss-muted: #a7b3c0;
+  --jss-accent: #2dd4bf;
+  --jss-accent-soft: rgba(45, 212, 191, 0.16);
+  --jss-accent-ink: #042f2e;
+  --jss-danger: #fb7185;
+  --jss-danger-soft: rgba(251, 113, 133, 0.16);
+  --jss-radius-sm: 12px;
+  --jss-radius-md: 16px;
+  --jss-radius-lg: 20px;
+  --jss-radius-pill: 999px;
+  --jss-space-1: 4px;
+  --jss-space-2: 8px;
+  --jss-space-3: 12px;
+  --jss-space-4: 16px;
+  --jss-space-6: 24px;
+  --jss-tap: 48px;
+  --jss-font: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --jss-topbar-h: 60px;
+  --jss-bottomnav-h: 68px;
+  --jss-sticky-save-h: 0px;
+  --jss-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --jss-safe-top: env(safe-area-inset-top, 0px);
+  --jss-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: dark;
+  direction: rtl;
+  background-color: var(--jss-bg) !important;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.jss-active.jss-has-sticky-save {
+  --jss-sticky-save-h: 72px;
+}
+
+html.jss-active.jss-page-login {
+  --jss-bottomnav-h: 0px;
+  --jss-sticky-save-h: 0px;
+}
+
+/* Credit chips add a second row to the fixed top bar; push content down. */
+html.jss-active:has(#jss-credit-strip:not(:empty)) body {
+  padding-block-start: calc(var(--jss-topbar-h) + var(--jss-safe-top) + var(--jss-space-3) + 38px) !important;
+}
+
+/* Scoped modern reset */
+html.jss-active *,
+html.jss-active *::before,
+html.jss-active *::after {
+  box-sizing: border-box;
+}
+
+html.jss-active body {
+  margin: 0 !important;
+  padding-block-start: calc(var(--jss-topbar-h) + var(--jss-safe-top) + var(--jss-space-3)) !important;
+  padding-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + var(--jss-space-6)) !important;
+  padding-inline: var(--jss-space-3) !important;
+  min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: clip !important;
+  background-color: var(--jss-bg) !important;
+  background-image:
+    radial-gradient(circle at 85% 0%, rgba(45, 212, 191, 0.11), transparent 46%),
+    radial-gradient(circle at 10% 25%, rgba(56, 189, 248, 0.06), transparent 42%) !important;
+  background-attachment: scroll !important;
+  color: var(--jss-text) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+  text-align: start;
+}
+
+html.jss-active.jss-reduce-effects body {
+  background-image: none !important;
+}
+
+html.jss-active img,
+html.jss-active svg,
+html.jss-active canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+html.jss-active a {
+  color: var(--jss-accent);
+  text-decoration: none;
+}
+
+html.jss-active a:focus-visible,
+html.jss-active button:focus-visible,
+html.jss-active input:focus-visible,
+html.jss-active select:focus-visible,
+html.jss-active textarea:focus-visible,
+html.jss-active [tabindex]:focus-visible {
+  outline: 2px solid var(--jss-accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Hide legacy desktop chrome cleanly without deleting DOM nodes */
+html.jss-active [data-jss-hidden-chrome="1"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+html.jss-active .jss-visually-hidden-control {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   Shell: Top App Bar
+   ========================================================================== */
+html.jss-active #jss-topbar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 9000;
+  padding-block-start: var(--jss-safe-top);
+  background: rgba(11, 15, 20, 0.86);
+  border-block-end: 1px solid var(--jss-border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html.jss-active.jss-reduce-effects #jss-topbar {
+  background: #0e141c;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.jss-active .jss-topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jss-space-2);
+  min-height: var(--jss-topbar-h);
+  padding-inline: var(--jss-space-3);
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+html.jss-active .jss-topbar-start {
+  display: flex;
+  align-items: center;
+  gap: var(--jss-space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+html.jss-active .jss-topbar-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--jss-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.jss-active .jss-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--jss-tap);
+  min-height: var(--jss-tap);
+  padding: 0 var(--jss-space-2);
+  border-radius: var(--jss-radius-sm);
+  border: 1px solid var(--jss-border);
+  background: var(--jss-surface);
+  color: var(--jss-text);
+  font-family: var(--jss-font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms var(--jss-ease), transform 120ms var(--jss-ease);
+}
+
+html.jss-active .jss-icon-btn:active {
+  transform: scale(0.97);
+}
+
+html.jss-active .jss-skin-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--jss-radius-pill);
+  border: 1px solid var(--jss-border-strong);
+  background: var(--jss-surface);
+  color: var(--jss-text);
+  font-family: var(--jss-font);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+html.jss-active .jss-credit-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 var(--jss-space-3) var(--jss-space-2);
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+html.jss-active .jss-credit-strip:empty {
+  display: none;
+}
+
+html.jss-active .jss-credit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--jss-radius-pill);
+  background: var(--jss-accent-soft);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  color: var(--jss-text);
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Shell: Bottom Navigation
+   ========================================================================== */
+html.jss-active #jss-bottomnav {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 9000;
+  padding-block-end: var(--jss-safe-bottom);
+  background: rgba(11, 15, 20, 0.90);
+  border-block-start: 1px solid var(--jss-border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html.jss-active.jss-reduce-effects #jss-bottomnav {
+  background: #0e141c;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.jss-active .jss-bottomnav-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 6px var(--jss-space-2);
+  gap: 4px;
+}
+
+html.jss-active .jss-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 6px 4px;
+  border-radius: var(--jss-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--jss-muted);
+  font-family: var(--jss-font);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.25;
+}
+
+html.jss-active .jss-nav-item[data-jss-current="1"] {
+  background: var(--jss-accent-soft);
+  border-color: rgba(45, 212, 191, 0.28);
+  color: var(--jss-accent);
+}
+
+html.jss-active .jss-nav-item[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+html.jss-active .jss-nav-icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   Shell: Drawer
+   ========================================================================== */
+html.jss-active #jss-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  background: rgba(0, 0, 0, 0.62);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--jss-ease);
+}
+
+html.jss-active #jss-drawer-backdrop[data-jss-open="1"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html.jss-active #jss-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 9300;
+  width: min(86vw, 340px);
+  background: var(--jss-bg-elevated);
+  border-inline-end: 1px solid var(--jss-border);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(105%);
+  transition: transform 200ms var(--jss-ease);
+  padding-block-start: var(--jss-safe-top);
+  padding-block-end: var(--jss-safe-bottom);
+}
+
+html.jss-active #jss-drawer[data-jss-open="1"] {
+  transform: translateX(0);
+}
+
+html.jss-active .jss-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jss-space-3) var(--jss-space-4);
+  border-block-end: 1px solid var(--jss-border);
+}
+
+html.jss-active .jss-drawer-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--jss-text);
+}
+
+html.jss-active .jss-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--jss-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--jss-space-3);
+}
+
+html.jss-active .jss-drawer-group-title {
+  margin: var(--jss-space-2) var(--jss-space-2) var(--jss-space-1);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--jss-muted);
+}
+
+html.jss-active .jss-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html.jss-active .jss-drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--jss-tap);
+  padding: 10px 14px;
+  border-radius: var(--jss-radius-sm);
+  border: 1px solid var(--jss-border);
+  background: var(--jss-surface);
+  color: var(--jss-text);
+  font-family: var(--jss-font);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+html.jss-active .jss-drawer-row[data-jss-current="1"] {
+  border-color: rgba(45, 212, 191, 0.45);
+  background: var(--jss-accent-soft);
+  color: var(--jss-accent);
+  font-weight: 700;
+}
+
+html.jss-active .jss-drawer-row-danger {
+  border-color: rgba(251, 113, 133, 0.35);
+  background: var(--jss-danger-soft);
+  color: var(--jss-danger);
+  font-weight: 600;
+}
+
+html.jss-active .jss-drawer-footer {
+  padding: var(--jss-space-3);
+  border-block-start: 1px solid var(--jss-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--jss-space-2);
+}
+
+/* ==========================================================================
+   Main Content Container & Generic Form / Card Layout
+   ========================================================================== */
+html.jss-active form {
+  max-width: 640px;
+  margin-inline: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jss-space-3);
+}
+
+html.jss-active br {
+  display: none;
+}
+
+html.jss-active .jss-card,
+html.jss-active fieldset {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.045));
+  border: 1px solid var(--jss-border) !important;
+  border-radius: var(--jss-radius-lg) !important;
+  padding: var(--jss-space-4) !important;
+  margin: 0 !important;
+  width: 100%;
+  max-width: 100%;
+}
+
+html.jss-active.jss-reduce-effects .jss-card,
+html.jss-active.jss-reduce-effects fieldset {
+  background: #131b26;
+}
+
+html.jss-active legend {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--jss-text);
+  padding: 0 var(--jss-space-2);
+  margin-block-end: var(--jss-space-2);
+}
+
+html.jss-active label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--jss-muted);
+  width: 100%;
+}
+
+html.jss-active label:has(input[type="radio"]),
+html.jss-active label:has(input[type="checkbox"]),
+html.jss-active label[data-jss-choice-row="1"] {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--jss-tap);
+  padding: 10px 14px;
+  border-radius: var(--jss-radius-sm);
+  border: 1px solid var(--jss-border);
+  background: var(--jss-surface);
+  color: var(--jss-text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+html.jss-active input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]),
+html.jss-active select,
+html.jss-active textarea {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: var(--jss-tap) !important;
+  padding: 10px 14px !important;
+  border-radius: var(--jss-radius-sm) !important;
+  border: 1px solid var(--jss-border-strong) !important;
+  background-color: #0f1620 !important;
+  color: var(--jss-text) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+html.jss-active select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--jss-muted) 50%),
+    linear-gradient(135deg, var(--jss-muted) 50%, transparent 50%);
+  background-position: 16px 50%, 11px 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-inline-end: 34px !important;
+}
+
+html.jss-active textarea {
+  min-height: 96px !important;
+  resize: vertical;
+}
+
+html.jss-active input[type="checkbox"],
+html.jss-active input[type="radio"] {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  min-height: 22px !important;
+  accent-color: var(--jss-accent);
+  cursor: pointer;
+  margin: 0 !important;
+}
+
+html.jss-active input:disabled,
+html.jss-active select:disabled,
+html.jss-active textarea:disabled,
+html.jss-active button:disabled {
+  opacity: 0.48 !important;
+  cursor: not-allowed !important;
+}
+
+html.jss-active button:not([data-jss-injected-btn="1"]),
+html.jss-active input[type="submit"],
+html.jss-active input[type="button"] {
+  width: 100%;
+  min-height: var(--jss-tap) !important;
+  padding: 12px 18px !important;
+  border-radius: var(--jss-radius-sm) !important;
+  border: 1px solid rgba(45, 212, 191, 0.35) !important;
+  background: var(--jss-accent) !important;
+  color: var(--jss-accent-ink) !important;
+  font-family: var(--jss-font) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Login Page
+   ========================================================================== */
+html.jss-active.jss-page-login form {
+  margin-block-start: var(--jss-space-3);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--jss-border);
+  border-radius: var(--jss-radius-lg);
+  padding: var(--jss-space-4);
+}
+
+html.jss-active.jss-page-login [data-jss-captcha-box="1"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jss-space-2);
+  width: 100%;
+  min-height: 76px;
+  padding: var(--jss-space-3);
+  border-radius: var(--jss-radius-md);
+  border: 1px dashed var(--jss-border-strong);
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--jss-text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+html.jss-active.jss-page-login [data-jss-captcha-box="1"] img {
+  min-height: 64px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 4px;
+}
+
+html.jss-active.jss-page-login form a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--jss-tap);
+  width: 100%;
+  border-radius: var(--jss-radius-sm);
+  border: 1px solid var(--jss-border);
+  background: var(--jss-surface);
+  color: var(--jss-text);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Weekly Reservation: Meal Segmented Control, Week Switcher, Day Cards, Save Bar
+   ========================================================================== */
+html.jss-active #jss-meal-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--jss-radius-md);
+  background: var(--jss-surface);
+  border: 1px solid var(--jss-border);
+  direction: rtl;
+}
+
+html.jss-active .jss-meal-btn {
+  min-height: var(--jss-tap);
+  border-radius: var(--jss-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--jss-muted);
+  font-family: var(--jss-font);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms var(--jss-ease), color 140ms var(--jss-ease);
+}
+
+html.jss-active .jss-meal-btn[aria-pressed="true"] {
+  background: var(--jss-accent);
+  color: var(--jss-accent-ink);
+}
+
+html.jss-active #jss-week-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jss-space-2);
+  padding: 6px;
+  border-radius: var(--jss-radius-md);
+  background: var(--jss-surface);
+  border: 1px solid var(--jss-border);
+}
+
+html.jss-active .jss-week-label {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--jss-text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.jss-active .jss-week-btn {
+  min-width: var(--jss-tap);
+  min-height: var(--jss-tap);
+  padding: 0 12px;
+  border-radius: var(--jss-radius-sm);
+  border: 1px solid var(--jss-border);
+  background: var(--jss-surface-strong);
+  color: var(--jss-text);
+  font-family: var(--jss-font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Sticky Save Bar above bottom nav */
+html.jss-active #jss-sticky-save {
+  position: fixed;
+  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-safe-bottom));
+  inset-inline: 0;
+  z-index: 8900;
+  padding: var(--jss-space-2) var(--jss-space-3);
+  background: rgba(11, 15, 20, 0.92);
+  border-block-start: 1px solid var(--jss-border);
+}
+
+html.jss-active .jss-sticky-save-inner {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+html.jss-active #jss-sticky-save-btn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: var(--jss-radius-md);
+  border: 0;
+  background: var(--jss-accent);
+  color: var(--jss-accent-ink);
+  font-family: var(--jss-font);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+html.jss-active #jss-sticky-save-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Tables -> Responsive Cards (zero DOM node cloning!)
+   ========================================================================== */
+html.jss-active table[data-jss-cardified="1"] {
+  display: block !important;
+  width: 100% !important;
+  border: 0 !important;
+  background: transparent !important;
+  border-collapse: separate !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] thead {
+  display: none !important;
+}
+
+/* Keep header controls (e.g. select-all checkbox) reachable. */
+html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead {
+  display: block !important;
+  margin-block-end: var(--jss-space-2);
+}
+html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead > tr {
+  display: flex !important;
+  align-items: center;
+  gap: var(--jss-space-2);
+  padding: 8px var(--jss-space-4);
+  border-radius: var(--jss-radius-md);
+  border: 1px dashed var(--jss-border-strong);
+  background: var(--jss-surface);
+  color: var(--jss-muted);
+  font-size: 12px;
+}
+html.jss-active table[data-jss-cardified="1"][data-jss-header-controls="1"] thead th {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--jss-muted) !important;
+  padding: 2px !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--jss-space-3) !important;
+  width: 100% !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--jss-space-2) !important;
+  padding: var(--jss-space-4) !important;
+  border-radius: var(--jss-radius-lg) !important;
+  border: 1px solid var(--jss-border) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.04)) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html.jss-active.jss-reduce-effects table[data-jss-cardified="1"] tbody > tr {
+  background: #131b26 !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-disabled="1"] {
+  background: var(--jss-surface-disabled) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  opacity: 0.65;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-checked="1"] {
+  border-color: rgba(45, 212, 191, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr[data-jss-day-card="1"]:not([data-jss-disabled="1"]) {
+  cursor: pointer;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr > td {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: var(--jss-space-3) !important;
+  padding: 4px 0 !important;
+  border: 0 !important;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.05) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  color: var(--jss-text) !important;
+  background: transparent !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr > td:last-child {
+  border-block-end: 0 !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr > td[data-jss-label]::before {
+  content: attr(data-jss-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--jss-muted);
+  flex-shrink: 0;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr > td:has(select),
+html.jss-active table[data-jss-cardified="1"] tbody > tr > td[data-jss-has-select="1"] {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+}
+
+html.jss-active table[data-jss-cardified="1"] tbody > tr > td[data-jss-col="day"] {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: var(--jss-accent) !important;
+}
+
+/* Empty grid message always visible */
+html.jss-active .empty-grid,
+html.jss-active [data-jss-empty-state="1"] {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  padding: var(--jss-space-4) !important;
+  border-radius: var(--jss-radius-md) !important;
+  border: 1px dashed var(--jss-border-strong) !important;
+  background: var(--jss-surface) !important;
+  color: var(--jss-muted) !important;
+  text-align: center !important;
+  font-size: 14px !important;
+  margin: var(--jss-space-2) 0 !important;
+}
+
+/* ==========================================================================
+   Toasts (lifted cleanly above bottom nav & sticky save bar)
+   ========================================================================== */
+html.jss-active [data-jss-toast="1"] {
+  position: fixed !important;
+  inset-block-end: calc(var(--jss-bottomnav-h) + var(--jss-sticky-save-h) + var(--jss-safe-bottom) + 12px) !important;
+  inset-inline: var(--jss-space-3) !important;
+  max-width: 616px !important;
+  margin-inline: auto !important;
+  z-index: 9500 !important;
+  padding: 12px 16px !important;
+  border-radius: var(--jss-radius-md) !important;
+  background: #13222d !important;
+  border: 1px solid rgba(45, 212, 191, 0.45) !important;
+  color: var(--jss-text) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  min-height: 44px;
+}
+
+html.jss-active [data-jss-toast="1"][data-jss-toast-type="error"] {
+  background: #2b131b !important;
+  border-color: rgba(251, 113, 133, 0.55) !important;
+  color: #ffe4e6 !important;
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html.jss-active *,
+  html.jss-active *::before,
+  html.jss-active *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html.jss-active.jss-reduce-effects *,
+html.jss-active.jss-reduce-effects *::before,
+html.jss-active.jss-reduce-effects *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
